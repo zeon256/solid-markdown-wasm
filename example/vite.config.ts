@@ -1,10 +1,3 @@
-import {
-  OPTIMIZE_DEPS_EXCLUDE,
-  SHARED_ASSETS_INCLUDE,
-  SHARED_ASSETS_INLINE_LIMIT,
-  getAssetFileNames,
-  getManualChunks,
-} from "@solid-markdown-wasm/example-shared/vite-config";
 import stylex from "@stylexjs/unplugin";
 import { defineConfig } from "vite";
 import solid from "@solidjs/vite-plugin";
@@ -20,14 +13,24 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: getManualChunks("monaco-editor"),
-        assetFileNames: getAssetFileNames(),
+        manualChunks(id) {
+          if (id.includes("node_modules/monaco-editor")) {
+            return "monaco-editor";
+          }
+        },
+        assetFileNames(assetInfo) {
+          if (assetInfo.name?.endsWith(".wasm")) {
+            return "assets/[name][extname]";
+          }
+
+          return "assets/[name]-[hash][extname]";
+        },
       },
     },
-    assetsInlineLimit: SHARED_ASSETS_INLINE_LIMIT,
+    assetsInlineLimit: 0,
   },
-  assetsInclude: SHARED_ASSETS_INCLUDE,
+  assetsInclude: ["**/*.wasm"],
   optimizeDeps: {
-    exclude: OPTIMIZE_DEPS_EXCLUDE,
+    exclude: ["markdown-renderer"],
   },
 });

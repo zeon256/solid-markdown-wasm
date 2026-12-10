@@ -3,10 +3,10 @@
  * markdown output is HTML injected by the WASM renderer, so it keeps plain CSS.
  */
 
-@import "@solid-markdown-wasm/example-shared/styles/base.css";
-@import "@solid-markdown-wasm/example-shared/styles/markdown.css";
-@import "@solid-markdown-wasm/example-shared/styles/code-blocks.css";
-@import "@solid-markdown-wasm/example-shared/styles/mermaid.css";
+@import "./styles/base.css";
+@import "./styles/markdown.css";
+@import "./styles/code-blocks.css";
+@import "./styles/mermaid.css";
 
 *,
 *::before,

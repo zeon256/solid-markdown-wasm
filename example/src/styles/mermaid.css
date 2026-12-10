@@ -60,7 +60,7 @@
   cursor: zoom-in;
 }
 
-/* Fullscreen preview overlay: a <dialog> in the React example, a <div> in the Solid one */
+/* Fullscreen preview overlay */
 .mermaid-preview-overlay {
   position: fixed;
   inset: 0;
@@ -77,15 +77,6 @@
   border: none;
   background: rgba(0, 0, 0, 0.85);
   box-sizing: border-box;
-  backdrop-filter: blur(8px);
-}
-
-dialog.mermaid-preview-overlay:not([open]) {
-  display: none;
-}
-
-dialog.mermaid-preview-overlay::backdrop {
-  background: rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(8px);
 }
 

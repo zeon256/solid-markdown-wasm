@@ -5,7 +5,6 @@
 	<a href="https://github.com/zeon256/solid-markdown-wasm/actions/workflows/node.yml"><img alt="Node.js CI" src="https://github.com/zeon256/solid-markdown-wasm/actions/workflows/build-release.yml/badge.svg"></a>
 	<img alt="GitHub License" src="https://img.shields.io/github/license/zeon256/solid-markdown-wasm">
 	<img alt="NPM Version" src="https://img.shields.io/npm/v/solid-markdown-wasm">
-	<a href="https://deepwiki.com/zeon256/solid-markdown-wasm"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
 	<img alt="GitHub Actions SHA Pinned" src="https://img.shields.io/badge/SHA_Pinned-Actions-blue?style=flat&logo=githubactions">
 	<img alt="NPM Provenance" src="https://img.shields.io/badge/NPM-Provenance-blue?style=flat&logo=npm">
 </p>
@@ -28,16 +27,14 @@
 
 - Using this project and want your company/project here? Feel free to open a PR!
 
-## Examples
+## Example
 
-- **SolidJS example (`./example`)**: Visit [live-preview.inve.rs](https://live-preview.inve.rs "live-preview") to see the deployed SolidJS demo. It uses [Monaco](https://microsoft.github.io/monaco-editor/ "monaco-editor") + [StyleX](https://stylexjs.com/ "stylex") + [solidjs](https://www.solidjs.com/ "solidjs").
-- **React example (`./example-react`)**: A React + Monaco demo showcasing the same WASM markdown renderer APIs in a React app.
+Visit [live-preview.inve.rs](https://live-preview.inve.rs "live-preview") to see the deployed SolidJS demo (`./example`). It uses [Monaco](https://microsoft.github.io/monaco-editor/ "monaco-editor") + [StyleX](https://stylexjs.com/ "stylex") + [solidjs](https://www.solidjs.com/ "solidjs").
 
-Run them locally from the repository root:
+Run it locally from the repository root:
 
 ```bash
 bun run example:dev
-bun run example-react:dev
 ```
 
 ## Installation

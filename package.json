@@ -7,9 +7,7 @@
     "url": "git+https://github.com/zeon256/solid-markdown-wasm.git"
   },
   "workspaces": [
-    "example",
-    "example-react",
-    "packages/*"
+    "example"
   ],
   "files": [
     "dist",
@@ -30,8 +28,6 @@
     "preview": "vite preview",
     "example:dev": "cd example && bun run dev",
     "example:build": "cd example && bun run build",
-    "example-react:dev": "cd example-react && bun run dev",
-    "example-react:build": "cd example-react && bun run build",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint",

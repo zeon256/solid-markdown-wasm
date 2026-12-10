@@ -1,4 +1,4 @@
-import guide from "@solid-markdown-wasm/example-shared/assets/markdown_preview.md?raw";
+import guide from "./assets/markdown_preview.md?raw";
 import type { FileTreeMutationEvent } from "solid-trees";
 import gantt from "./assets/gantt_test.md?raw";
 
