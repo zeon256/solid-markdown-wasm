@@ -18,7 +18,7 @@ export const EDITOR_OPTIONS = {
 } satisfies EditorOptions;
 
 // Monaco's built-in themes paint their own background; these inherit them but
-// mirror the light/dark tokens in example-shared/styles/base.css so the editor
+// mirror the light/dark tokens in styles/base.css so the editor
 // pane matches the preview pane.
 export const defineEditorThemes = (monaco: Monaco) => {
   monaco.editor.defineTheme(EDITOR_THEME_LIGHT, {

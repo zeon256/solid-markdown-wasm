@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 
-// Colors alias the theme variables in example-shared/styles/base.css, so the
+// Colors alias the theme variables in styles/base.css, so the
 // app chrome and the rendered markdown share one light/dark palette. They
 // resolve on <html>, which is where App sets `data-theme`.
 //

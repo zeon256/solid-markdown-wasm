@@ -51,8 +51,10 @@ jobs:
         run: bun process_wasm_pkg.js
       - name: Install Dependencies
         run: bun install
-      - name: Build React example
-        run: bun run example-react:build
+      - name: Build library
+        run: bun run build
+      - name: Build example
+        run: bun run example:build
       - name: Set up Node.js (oxlint loads the TypeScript anti-slop plugin)
         uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
         with:

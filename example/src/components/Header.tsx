@@ -1,9 +1,5 @@
-import logo from "@solid-markdown-wasm/example-shared/assets/logo.svg";
-import {
-  CODE_THEMES,
-  type Themes,
-  parseCodeTheme,
-} from "@solid-markdown-wasm/example-shared/constants";
+import logo from "../assets/logo.svg";
+import { CODE_THEMES, type Themes, parseCodeTheme } from "../themes";
 import * as stylex from "@stylexjs/stylex";
 import { Moon, Package, Sun } from "lucide";
 import { type Component, For, Show } from "solid-js";

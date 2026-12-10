@@ -3,7 +3,7 @@ import {
   type Themes,
   getDefaultCodeTheme,
   getPrefersDark,
-} from "@solid-markdown-wasm/example-shared/constants";
+} from "./themes";
 import * as stylex from "@stylexjs/stylex";
 import {
   type Component,
