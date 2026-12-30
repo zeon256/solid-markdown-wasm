@@ -1,17 +1,19 @@
 import * as stylex from "@stylexjs/stylex";
 import { FilePlus, FolderPlus, Pencil, Trash2 } from "lucide";
-import { type Component, onCleanup } from "solid-js";
-import {
-  type ContextMenuAnchorRect,
-  type ContextMenuItem,
-  type ContextMenuOpenContext,
-  type FileTreeModel,
-  type FileTreeMutationEvent,
-  createFileTree,
+import { onCleanup } from "solid-js";
+import type { Component } from "solid-js";
+import { createFileTree } from "solid-trees";
+import type {
+  ContextMenuAnchorRect,
+  ContextMenuItem,
+  ContextMenuOpenContext,
+  FileTreeModel,
+  FileTreeMutationEvent,
 } from "solid-trees";
 import { Icon } from "./components/Icon";
 import { color } from "./tokens.stylex";
-import { type Workspace, isFolder } from "./workspace";
+import { isFolder } from "./workspace";
+import type { Workspace } from "./workspace";
 
 export type EntryKind = "file" | "folder";
 
@@ -93,7 +95,9 @@ const handleMenuKeyDown = (
 ) => {
   const menu = event.currentTarget;
 
-  if (!(menu instanceof HTMLElement)) return;
+  if (!(menu instanceof HTMLElement)) {
+    return;
+  }
 
   if (event.key === "Tab") {
     context.close();
@@ -102,7 +106,8 @@ const handleMenuKeyDown = (
   }
 
   const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
-  const index = items.findIndex((item) => item === document.activeElement);
+  const focused = document.activeElement;
+  const index = focused instanceof HTMLElement ? items.indexOf(focused) : -1;
   let next: number;
 
   switch (event.key) {
@@ -263,34 +268,47 @@ export const listenForFileActivation = (
     const modified =
       event.shiftKey || event.ctrlKey || event.metaKey || event.altKey;
 
-    if (event.button !== 0 || modified || !(event.target instanceof Element))
+    if (event.button !== 0 || modified || !(event.target instanceof Element)) {
       return;
+    }
 
     // Clicks in the rename input, on the ⋯ button or in the menu aren't opens.
-    if (event.target.closest(`input, ${MENU_ANCHOR}`)) return;
+    if (event.target.closest(`input, ${MENU_ANCHOR}`)) {
+      return;
+    }
 
     const row = event.target.closest<HTMLElement>('[role="treeitem"]');
     const path = row?.dataset.itemPath;
 
-    if (row?.dataset.itemType === "file" && path) onOpen(path);
+    if (row?.dataset.itemType === "file" && path) {
+      onOpen(path);
+    }
   };
 
   // Capture phase, so the tree's own Enter handling (it stops Enter inside
   // search) can never hide the key from us.
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" || event.isComposing) return;
+    if (event.key !== "Enter" || event.isComposing) {
+      return;
+    }
 
     const target = event.target;
 
     // Enter in the menu picks a menu item.
-    if (target instanceof Element && target.closest(MENU_ANCHOR)) return;
+    if (target instanceof Element && target.closest(MENU_ANCHOR)) {
+      return;
+    }
 
     // Enter in the rename input commits the name instead.
-    if (target instanceof HTMLInputElement && !tree.isSearchOpen()) return;
+    if (target instanceof HTMLInputElement && !tree.isSearchOpen()) {
+      return;
+    }
 
     const path = tree.getFocusedPath();
 
-    if (path !== null && !isFolder(path)) onOpen(path);
+    if (path !== null && !isFolder(path)) {
+      onOpen(path);
+    }
   };
 
   host.addEventListener("click", handleClick);

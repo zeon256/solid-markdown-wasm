@@ -1,7 +1,9 @@
 import * as stylex from "@stylexjs/stylex";
 import { Plus, X } from "lucide";
-import { type Component, For, createMemo, onFlush } from "solid-js";
-import { type MarkdownFile, baseName } from "../workspace";
+import { For, createMemo, onFlush } from "solid-js";
+import type { Component } from "solid-js";
+import { baseName } from "../workspace";
+import type { MarkdownFile } from "../workspace";
 import { color } from "../tokens.stylex";
 import { Icon } from "./Icon";
 
@@ -96,7 +98,7 @@ const styles = stylex.create({
 });
 
 interface DocumentTabsProps {
-  files: readonly MarkdownFile[];
+  files: ReadonlyArray<MarkdownFile>;
   /** Null only when no tab is open. */
   activeId: string | null;
   /** Id of the element the tabs control (the editor panel). */
@@ -209,10 +211,14 @@ export const DocumentTabs: Component<DocumentTabsProps> = (props) => {
                   // Middle click closes, as in browsers and editors; stopping
                   // the press keeps it from starting autoscroll.
                   onMouseDown={(event) => {
-                    if (event.button === 1) event.preventDefault();
+                    if (event.button === 1) {
+                      event.preventDefault();
+                    }
                   }}
                   onAuxClick={(event) => {
-                    if (event.button === 1) props.onClose(file().id);
+                    if (event.button === 1) {
+                      props.onClose(file().id);
+                    }
                   }}
                 >
                   {label()}

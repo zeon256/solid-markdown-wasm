@@ -1,8 +1,10 @@
 import logo from "../assets/logo.svg";
-import { CODE_THEMES, type Themes, parseCodeTheme } from "../themes";
+import { CODE_THEMES, parseCodeTheme } from "../themes";
+import type { Themes } from "../themes";
 import * as stylex from "@stylexjs/stylex";
 import { Moon, Package, Sun } from "lucide";
-import { type Component, For, Show } from "solid-js";
+import { For, Show } from "solid-js";
+import type { Component } from "solid-js";
 import { color } from "../tokens.stylex";
 import { Icon } from "./Icon";
 
@@ -175,7 +177,9 @@ export const Header: Component<HeaderProps> = (props) => (
           onChange={(event) => {
             const theme = parseCodeTheme(event.currentTarget.value);
 
-            if (theme) props.onCodeThemeChange(theme);
+            if (theme) {
+              props.onCodeThemeChange(theme);
+            }
           }}
         >
           <For each={CODE_THEMES}>

@@ -34,6 +34,22 @@ interface VerificationResult {
   error?: string;
 }
 
+/** The part of GitHub's ref and annotated tag responses this script reads. */
+interface GitObjectResponse {
+  object: { type: string; sha: string; url: string };
+}
+
+async function readGitObject(
+  response: Response,
+): Promise<GitObjectResponse["object"]> {
+  // SAFETY: only called on successful responses from GitHub's git/refs and
+  // git/tags endpoints, whose schema always includes `object`.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  const body = (await response.json()) as GitObjectResponse;
+
+  return body.object;
+}
+
 // Regex to match GitHub Actions uses statements
 // Matches: uses: owner/repo@sha # version
 // Or: uses: owner/repo@version
@@ -80,19 +96,19 @@ async function fetchLatestSha(
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const target = await readGitObject(response);
 
     // Handle both direct commits and annotated tags
-    if (data.object.type === "commit") {
+    if (target.type === "commit") {
       fetchedActionKeys.add(cacheKey);
-      actionShaCache.set(cacheKey, data.object.sha);
+      actionShaCache.set(cacheKey, target.sha);
 
-      return data.object.sha;
+      return target.sha;
     }
 
-    if (data.object.type === "tag") {
+    if (target.type === "tag") {
       // Fetch the annotated tag to get the actual commit
-      const tagResponse = await fetch(data.object.url, {
+      const tagResponse = await fetch(target.url, {
         headers: {
           Accept: "application/vnd.github.v3+json",
           "User-Agent": "github-actions-sha-verifier",
@@ -103,11 +119,11 @@ async function fetchLatestSha(
         throw new Error(`Failed to fetch tag: ${tagResponse.statusText}`);
       }
 
-      const tagData = await tagResponse.json();
+      const tagged = await readGitObject(tagResponse);
       fetchedActionKeys.add(cacheKey);
-      actionShaCache.set(cacheKey, tagData.object.sha);
+      actionShaCache.set(cacheKey, tagged.sha);
 
-      return tagData.object.sha;
+      return tagged.sha;
     }
 
     fetchedActionKeys.add(cacheKey);
@@ -126,10 +142,10 @@ async function fetchLatestSha(
   }
 }
 
-async function parseWorkflowFile(filePath: string): Promise<ActionInfo[]> {
-  const content = await readFile(filePath, "utf-8");
+async function parseWorkflowFile(filePath: string): Promise<Array<ActionInfo>> {
+  const content = await readFile(filePath, "utf8");
   const lines = content.split("\n");
-  const actions: ActionInfo[] = [];
+  const actions: Array<ActionInfo> = [];
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -206,7 +222,7 @@ async function verifyAction(action: ActionInfo): Promise<VerificationResult> {
 
 async function verifyWorkflowFile(
   filePath: string,
-): Promise<VerificationResult[]> {
+): Promise<Array<VerificationResult>> {
   console.log(`\n📄 Checking ${filePath}...`);
 
   const actions = await parseWorkflowFile(filePath);
@@ -219,7 +235,7 @@ async function verifyWorkflowFile(
 
   console.log(`  Found ${actions.length} action(s)`);
 
-  const results: VerificationResult[] = [];
+  const results: Array<VerificationResult> = [];
 
   for (const action of actions) {
     process.stdout.write(
@@ -251,7 +267,7 @@ async function verifyWorkflowFile(
 async function updateWorkflowFile(filePath: string): Promise<void> {
   console.log(`\n📝 Updating ${filePath}...`);
 
-  let content = await readFile(filePath, "utf-8");
+  let content = await readFile(filePath, "utf8");
   const lines = content.split("\n");
 
   const actions = await parseWorkflowFile(filePath);
@@ -291,7 +307,7 @@ async function updateWorkflowFile(filePath: string): Promise<void> {
       // Try alternative pattern (version tag -> SHA)
       const newLine2 = oldLine.replace(
         new RegExp(
-          `uses:\\s*${action.owner}/${action.repo}@${action.version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\s*#)`,
+          `uses:\\s*${action.owner}/${action.repo}@${action.version.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)}(?!\\s*#)`,
           "i",
         ),
         `uses: ${action.owner}/${action.repo}@${expectedSha} # ${action.version}`,
@@ -316,14 +332,14 @@ async function updateWorkflowFile(filePath: string): Promise<void> {
   }
 
   content = lines.join("\n");
-  await writeFile(filePath, content, "utf-8");
+  await writeFile(filePath, content, "utf8");
   console.log(`  💾 Saved ${filePath}`);
 }
 
 async function main() {
-  const args = process.argv.slice(2);
-  const shouldUpdate = args.includes("--update");
-  const strictMode = args.includes("--strict");
+  const args = new Set(process.argv.slice(2));
+  const shouldUpdate = args.has("--update");
+  const strictMode = args.has("--strict");
 
   console.log("🔐 GitHub Actions SHA Verifier");
   console.log("==============================");
@@ -344,7 +360,7 @@ async function main() {
 
   console.log(`Found ${workflowFiles.length} workflow file(s)`);
 
-  let allResults: VerificationResult[] = [];
+  let allResults: Array<VerificationResult> = [];
 
   for (const file of workflowFiles) {
     if (shouldUpdate) {
@@ -383,7 +399,7 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+main().catch((error: unknown) => {
   console.error("\n💥 Fatal error:", error);
   process.exit(1);
 });

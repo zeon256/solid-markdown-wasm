@@ -1,13 +1,12 @@
 import * as stylex from "@stylexjs/stylex";
 import { FilePlus, FolderPlus } from "lucide";
-import { type Component, onSettled } from "solid-js";
-import { FileTree, type FileTreeModel } from "solid-trees";
+import { onSettled } from "solid-js";
+import type { Component } from "solid-js";
+import { FileTree } from "solid-trees";
+import type { FileTreeModel } from "solid-trees";
 import "solid-trees/styles.css";
-import {
-  type EntryKind,
-  WorkspaceTreeMenu,
-  listenForFileActivation,
-} from "../fileTree";
+import { WorkspaceTreeMenu, listenForFileActivation } from "../fileTree";
+import type { EntryKind } from "../fileTree";
 import { color, font } from "../tokens.stylex";
 import { Icon } from "./Icon";
 import { Pane } from "./Pane";
@@ -76,7 +75,9 @@ export const FileExplorer: Component<FileExplorerProps> = (props) => {
   let host: HTMLDivElement | undefined;
 
   onSettled(() => {
-    if (!host) return;
+    if (!host) {
+      return;
+    }
 
     return listenForFileActivation(props.tree, host, (path) =>
       props.onOpenFile(path),

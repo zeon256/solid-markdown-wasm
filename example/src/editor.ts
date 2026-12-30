@@ -57,7 +57,9 @@ export const defineEditorThemes = (monaco: Monaco) => {
 export const squareContextMenu = (editor: Editor) => {
   const node = editor.getDomNode();
 
-  if (!node) return;
+  if (!node) {
+    return;
+  }
 
   const sheet = new CSSStyleSheet();
 
@@ -66,8 +68,9 @@ export const squareContextMenu = (editor: Editor) => {
   const observer = new MutationObserver(() => {
     const root = node.querySelector(":scope > .shadow-root-host")?.shadowRoot;
 
-    if (root && !root.adoptedStyleSheets.includes(sheet))
+    if (root && !root.adoptedStyleSheets.includes(sheet)) {
       root.adoptedStyleSheets.push(sheet);
+    }
   });
 
   observer.observe(node, { childList: true });
@@ -117,7 +120,9 @@ export const syncEditorScroll = (
   let applying = false;
 
   editor.onDidScrollChange((event) => {
-    if (event.scrollTopChanged && !applying) onScrollLine(getTopLine(editor));
+    if (event.scrollTopChanged && !applying) {
+      onScrollLine(getTopLine(editor));
+    }
   });
 
   // A document switch starts the view at the top and may restore a saved
@@ -125,7 +130,9 @@ export const syncEditorScroll = (
   // (the caller restores view state right after setModel).
   editor.onDidChangeModel(() => {
     queueMicrotask(() => {
-      if (editor.getModel()) onScrollLine(getTopLine(editor));
+      if (editor.getModel()) {
+        onScrollLine(getTopLine(editor));
+      }
     });
   });
 

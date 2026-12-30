@@ -57,11 +57,17 @@ export const Resizer: Component<ResizerProps> = (props) => {
     props.onResize(Math.min(props.max, Math.max(props.min, value)));
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "ArrowLeft") resize(props.value - props.step);
-    else if (event.key === "ArrowRight") resize(props.value + props.step);
-    else if (event.key === "Home") resize(props.min);
-    else if (event.key === "End") resize(props.max);
-    else return;
+    if (event.key === "ArrowLeft") {
+      resize(props.value - props.step);
+    } else if (event.key === "ArrowRight") {
+      resize(props.value + props.step);
+    } else if (event.key === "Home") {
+      resize(props.min);
+    } else if (event.key === "End") {
+      resize(props.max);
+    } else {
+      return;
+    }
 
     event.preventDefault();
   };
@@ -71,6 +77,7 @@ export const Resizer: Component<ResizerProps> = (props) => {
       // A focusable separator is a widget; `<hr>` is only the static kind.
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="separator"
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabindex={0}
       aria-label={props.label}
       aria-orientation="vertical"
@@ -79,7 +86,9 @@ export const Resizer: Component<ResizerProps> = (props) => {
       aria-valuemax={props.max}
       {...stylex.attrs(styles.separator, props.xstyle)}
       onPointerDown={(event) => {
-        if (event.button !== 0) return;
+        if (event.button !== 0) {
+          return;
+        }
 
         const separator = event.currentTarget;
 
@@ -88,8 +97,9 @@ export const Resizer: Component<ResizerProps> = (props) => {
         separator.setPointerCapture(event.pointerId);
       }}
       onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId))
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
           resize(props.valueAt(event.clientX - grabOffset));
+        }
       }}
       onDblClick={() => resize(props.defaultValue)}
       onKeyDown={handleKeyDown}

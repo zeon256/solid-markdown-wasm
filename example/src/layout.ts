@@ -25,6 +25,7 @@ export const loadLayout = (): Layout => {
   try {
     // SAFETY: nothing is trusted from this assertion; each size is coerced
     // with Number() and range-checked below.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     saved = JSON.parse(
       localStorage.getItem(STORAGE_KEY) ?? "null",
     ) as Partial<Layout> | null;

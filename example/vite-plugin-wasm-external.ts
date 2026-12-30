@@ -21,8 +21,8 @@ export function wasmExternal(): Plugin {
       try {
         copyFileSync(wasmSource, wasmDest);
         console.log("✓ Copied WASM file to dist/assets/");
-      } catch (err) {
-        console.error("Failed to copy WASM file:", err);
+      } catch (error) {
+        console.error("Failed to copy WASM file:", error);
       }
     },
   };

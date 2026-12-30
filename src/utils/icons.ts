@@ -1,4 +1,5 @@
-import { type IconNode, createElement } from "lucide";
+import { createElement } from "lucide";
+import type { IconNode } from "lucide";
 
 /** Build a decorative Lucide SVG; the surrounding control carries the label. */
 export const createIcon = (icon: IconNode, size: number): SVGElement =>
