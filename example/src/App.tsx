@@ -22,8 +22,10 @@ import { FileExplorer } from "./components/FileExplorer";
 import { Header } from "./components/Header";
 import { type Editor, MonacoEditor } from "./components/MonacoEditor";
 import { Pane } from "./components/Pane";
+import { Resizer } from "./components/Resizer";
 import { Spinner } from "./components/Spinner";
 import { type EntryKind, createWorkspaceTree } from "./fileTree";
+import { EDITOR_SHARE, SIDEBAR, loadLayout, saveLayout } from "./layout";
 import {
   STORAGE_KEY,
   type Workspace,
@@ -66,6 +68,9 @@ const LARGE_DOCUMENT_DEBOUNCE_MS = 50;
 const SAVE_DELAY_MS = 300;
 
 const EDITOR_PANEL_ID = "editor-panel";
+
+// Must match the separator tracks in `styles.columns`.
+const SEPARATOR_PX = 1;
 
 // Below this width the editor and preview stop sitting side by side.
 const COMPACT = "@media (max-width: 900px)";
@@ -117,14 +122,8 @@ const styles = stylex.create({
   },
   workspace: {
     display: "grid",
-    gridTemplateColumns: {
-      default: "240px minmax(0, 1fr) minmax(0, 1fr)",
-      [COMPACT]: "minmax(0, 1fr)",
-    },
-    gap: 1,
     flexGrow: 1,
     minHeight: 0,
-    backgroundColor: color.border,
     borderTopWidth: {
       default: 0,
       [COMPACT]: 1,
@@ -132,6 +131,12 @@ const styles = stylex.create({
     borderTopStyle: "solid",
     borderTopColor: color.border,
   },
+  columns: (sidebar: string, editor: string, preview: string) => ({
+    gridTemplateColumns: {
+      default: `${sidebar} 1px minmax(0, ${editor}) 1px minmax(0, ${preview})`,
+      [COMPACT]: "minmax(0, 1fr)",
+    },
+  }),
   fill: {
     position: "absolute",
     inset: 0,
@@ -249,6 +254,28 @@ const App: Component = () => {
 
   const [wasmReady, setWasmReady] = createSignal(false);
   const [view, setView] = createSignal<View>("editor");
+
+  const initialLayout = loadLayout();
+
+  const [sidebarWidth, setSidebarWidth] = createSignal(
+    initialLayout.sidebarWidth,
+  );
+
+  const [editorShare, setEditorShare] = createSignal(initialLayout.editorShare);
+  let workspaceElement!: HTMLElement;
+
+  createEffect(
+    () => ({ sidebarWidth: sidebarWidth(), editorShare: editorShare() }),
+    saveLayout,
+  );
+
+  const editorShareAt = (clientX: number) => {
+    const { left, width } = workspaceElement.getBoundingClientRect();
+    const editorLeft = left + sidebarWidth() + SEPARATOR_PX;
+    const available = width - sidebarWidth() - 2 * SEPARATOR_PX;
+
+    return ((clientX - editorLeft) / available) * 100;
+  };
 
   const words = createMemo(
     () => activeFile()?.content.match(/\S+/g)?.length ?? 0,
@@ -448,7 +475,17 @@ const App: Component = () => {
         </For>
       </div>
 
-      <main {...stylex.attrs(styles.workspace)}>
+      <main
+        ref={workspaceElement}
+        {...stylex.attrs(
+          styles.workspace,
+          styles.columns(
+            `${sidebarWidth()}px`,
+            `${editorShare()}fr`,
+            `${100 - editorShare()}fr`,
+          ),
+        )}
+      >
         <FileExplorer
           tree={tree}
           onOpenFile={openFromTree}
@@ -456,6 +493,17 @@ const App: Component = () => {
           onNewFile={() => createInFocusedFolder("file")}
           onNewFolder={() => createInFocusedFolder("folder")}
           xstyle={view() !== "files" && styles.hiddenWhenCompact}
+        />
+
+        <Resizer
+          label="Resize sidebar"
+          {...SIDEBAR}
+          value={sidebarWidth()}
+          valueAt={(clientX) =>
+            clientX - workspaceElement.getBoundingClientRect().left
+          }
+          onResize={setSidebarWidth}
+          xstyle={styles.hiddenWhenCompact}
         />
 
         <Pane
@@ -514,6 +562,15 @@ const App: Component = () => {
             </Show>
           </div>
         </Pane>
+
+        <Resizer
+          label="Resize editor and preview"
+          {...EDITOR_SHARE}
+          value={editorShare()}
+          valueAt={editorShareAt}
+          onResize={setEditorShare}
+          xstyle={styles.hiddenWhenCompact}
+        />
 
         <Pane
           title="Preview"
