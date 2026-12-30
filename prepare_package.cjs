@@ -35,8 +35,8 @@ fs.readFile(packageJsonPath, "utf8", (err, data) => {
 
       console.log("Successfully prepared package.json for publishing.");
     });
-  } catch (parseErr) {
-    console.error("Failed to parse package.json:", parseErr);
+  } catch (error) {
+    console.error("Failed to parse package.json:", error);
     process.exit(1);
   }
 });

@@ -1,13 +1,8 @@
 import type { JSX } from "@solidjs/web";
 import * as stylex from "@stylexjs/stylex";
 import type * as MonacoApi from "monaco-editor";
-import {
-  type Component,
-  Show,
-  createEffect,
-  createSignal,
-  onSettled,
-} from "solid-js";
+import { Show, createEffect, createSignal, onSettled } from "solid-js";
+import type { Component } from "solid-js";
 
 export type Monaco = typeof MonacoApi;
 
@@ -24,7 +19,7 @@ export interface MonacoEditorProps {
    */
   path: string | null;
   /** Paths whose models stay alive; any other model is disposed. */
-  openPaths: readonly string[];
+  openPaths: ReadonlyArray<string>;
   value: string;
   language: string;
   theme: string;
@@ -75,7 +70,9 @@ export const MonacoEditor: Component<MonacoEditorProps> = (props) => {
   ) => {
     const existing = models.get(path);
 
-    if (existing) return existing;
+    if (existing) {
+      return existing;
+    }
 
     const uri = monaco.Uri.from({ scheme: "inmemory", path: `/${path}` });
 
@@ -99,7 +96,9 @@ export const MonacoEditor: Component<MonacoEditorProps> = (props) => {
     let editor: Editor | undefined;
 
     void import("monaco-editor").then((monaco) => {
-      if (disposed || !container) return;
+      if (disposed || !container) {
+        return;
+      }
 
       const created = monaco.editor.create(container, {
         ...props.options,
@@ -113,8 +112,9 @@ export const MonacoEditor: Component<MonacoEditorProps> = (props) => {
       editor = created;
       shownPath = props.path;
       created.onDidChangeModelContent(() => {
-        if (!applyingValue && shownPath !== null)
+        if (!applyingValue && shownPath !== null) {
           props.onChange?.(created.getValue(), shownPath);
+        }
       });
       props.onMount?.(monaco, created);
       setInstance({ monaco, editor: created });
@@ -125,7 +125,9 @@ export const MonacoEditor: Component<MonacoEditorProps> = (props) => {
       editor?.dispose();
 
       // Each dispose deletes its own entry, which Map iteration tolerates.
-      for (const model of models.values()) model.dispose();
+      for (const model of models.values()) {
+        model.dispose();
+      }
     };
   });
 
@@ -137,7 +139,9 @@ export const MonacoEditor: Component<MonacoEditorProps> = (props) => {
       language: props.language,
     }),
     ({ current, path, value, language }) => {
-      if (!current) return;
+      if (!current) {
+        return;
+      }
 
       const { monaco, editor } = current;
 
@@ -150,24 +154,32 @@ export const MonacoEditor: Component<MonacoEditorProps> = (props) => {
         // Null when the shown model was disposed (its document closed).
         const viewState = shown && editor.saveViewState();
 
-        if (viewState && shownPath !== null)
+        if (viewState && shownPath !== null) {
           viewStates.set(shownPath, viewState);
+        }
 
         editor.setModel(model);
 
         const saved = path === null ? undefined : viewStates.get(path);
 
-        if (saved) editor.restoreViewState(saved);
+        if (saved) {
+          editor.restoreViewState(saved);
+        }
       }
 
       shownPath = path;
 
-      if (!model) return;
+      if (!model) {
+        return;
+      }
 
-      if (model.getLanguageId() !== language)
+      if (model.getLanguageId() !== language) {
         monaco.editor.setModelLanguage(model, language);
+      }
 
-      if (value === model.getValue()) return;
+      if (value === model.getValue()) {
+        return;
+      }
 
       applyingValue = true;
 
@@ -192,7 +204,9 @@ export const MonacoEditor: Component<MonacoEditorProps> = (props) => {
     (openPaths) => {
       // Deleting the current entry during Map iteration is safe.
       for (const [path, model] of models) {
-        if (!openPaths.includes(path)) model.dispose();
+        if (!openPaths.includes(path)) {
+          model.dispose();
+        }
       }
     },
   );

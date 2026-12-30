@@ -1,4 +1,5 @@
-import { type IconNode, createElement } from "lucide";
+import { createElement } from "lucide";
+import type { IconNode } from "lucide";
 import type { Component } from "solid-js";
 
 interface IconProps {

@@ -6,7 +6,6 @@
     "dist/**",
     "**/dist/**",
     "CHANGELOG.md",
-    "example/src/assets/**",
-    "tools/oxlint/anti-slop/**"
+    "example/src/assets/**"
   ]
 }

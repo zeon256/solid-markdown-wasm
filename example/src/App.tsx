@@ -1,12 +1,11 @@
 import {
   DARK_MODE_MEDIA_QUERY,
-  type Themes,
   getDefaultCodeTheme,
   getPrefersDark,
 } from "./themes";
+import type { Themes } from "./themes";
 import * as stylex from "@stylexjs/stylex";
 import {
-  type Component,
   For,
   createEffect,
   createMemo,
@@ -15,20 +14,23 @@ import {
   onSettled,
   Show,
 } from "solid-js";
-import { MarkdownRenderer, type MarkdownScrollSync } from "solid-markdown-wasm";
+import type { Component } from "solid-js";
+import { MarkdownRenderer } from "solid-markdown-wasm";
+import type { MarkdownScrollSync } from "solid-markdown-wasm";
 import type { FileTreeModel, FileTreeMutationEvent } from "solid-trees";
 import { DocumentTabs, tabId } from "./components/DocumentTabs";
 import { FileExplorer } from "./components/FileExplorer";
 import { Header } from "./components/Header";
-import { type Editor, MonacoEditor } from "./components/MonacoEditor";
+import { MonacoEditor } from "./components/MonacoEditor";
+import type { Editor } from "./components/MonacoEditor";
 import { Pane } from "./components/Pane";
 import { Resizer } from "./components/Resizer";
 import { Spinner } from "./components/Spinner";
-import { type EntryKind, createWorkspaceTree } from "./fileTree";
+import { createWorkspaceTree } from "./fileTree";
+import type { EntryKind } from "./fileTree";
 import { EDITOR_SHARE, SIDEBAR, loadLayout, saveLayout } from "./layout";
 import {
   STORAGE_KEY,
-  type Workspace,
   activate,
   applyTreeMutation,
   closeTabs,
@@ -42,6 +44,7 @@ import {
   saveWorkspace,
   setContent,
 } from "./workspace";
+import type { Workspace } from "./workspace";
 import {
   EDITOR_OPTIONS,
   EDITOR_THEME_DARK,
@@ -55,7 +58,7 @@ import { color, font } from "./tokens.stylex";
 type View = "files" | "editor" | "preview";
 
 // Narrow screens show one pane at a time.
-const VIEWS: readonly { view: View; label: string }[] = [
+const VIEWS: ReadonlyArray<{ view: View; label: string }> = [
   { view: "files", label: "Files" },
   { view: "editor", label: "Editor" },
   { view: "preview", label: "Preview" },
@@ -188,14 +191,17 @@ const App: Component = () => {
   const handleTreeMutation = (event: FileTreeMutationEvent) => {
     setWorkspace((current) => applyTreeMutation(current, event, newFileId));
 
-    if (naming === null) return;
+    if (naming === null) {
+      return;
+    }
 
     // Dropping the name removes the new file; go back to the tab before it.
     if (event.operation === "remove" && event.path === naming.path) {
       const { returnTo } = naming;
 
-      if (returnTo !== null)
+      if (returnTo !== null) {
         setWorkspace((current) => activate(current, returnTo));
+      }
     }
 
     naming = null;
@@ -246,7 +252,9 @@ const App: Component = () => {
     const file = activeFile();
     const last = rendered();
 
-    if (!file) return "";
+    if (!file) {
+      return "";
+    }
 
     return last?.id === file.id ? last.content : file.content;
   });
@@ -316,7 +324,9 @@ const App: Component = () => {
 
     tree.add(path);
 
-    if (kind === "file") setWorkspace((current) => openPath(current, path));
+    if (kind === "file") {
+      setWorkspace((current) => openPath(current, path));
+    }
 
     if (rename) {
       naming = kind === "file" ? { path, returnTo: activeId } : null;
@@ -363,10 +373,14 @@ const App: Component = () => {
   // Enter, not selection, so these programmatic changes open nothing.
   createEffect(activePath, (path) => {
     for (const selected of tree.getSelectedPaths()) {
-      if (selected !== path) tree.getItem(selected)?.deselect();
+      if (selected !== path) {
+        tree.getItem(selected)?.deselect();
+      }
     }
 
-    if (path === null) return;
+    if (path === null) {
+      return;
+    }
 
     tree.getItem(path)?.select();
     tree.scrollToPath(path, { focus: false, offset: "nearest" });
@@ -381,7 +395,9 @@ const App: Component = () => {
   const saveNow = () => {
     clearTimeout(saveTimer);
 
-    if (!unsaved) return;
+    if (!unsaved) {
+      return;
+    }
 
     unsaved = false;
     setSaveFailed(!saveWorkspace(workspace()));
@@ -394,10 +410,13 @@ const App: Component = () => {
   });
 
   const saveStatus = () => {
-    if (saveFailed()) return "Not saved: browser storage is full or blocked";
+    if (saveFailed()) {
+      return "Not saved: browser storage is full or blocked";
+    }
 
-    if (changedElsewhere())
+    if (changedElsewhere()) {
       return "Also open in another tab; saving here overwrites it";
+    }
 
     return null;
   };
@@ -407,18 +426,22 @@ const App: Component = () => {
   let previewScroll: MarkdownScrollSync | undefined;
   let scrollEditorToLine: ((line: number) => void) | undefined;
 
+  const handleSchemeChange = (event: MediaQueryListEvent) =>
+    applyColorScheme(event.matches);
+
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY) {
+      setChangedElsewhere(true);
+    }
+  };
+
   onSettled(() => {
     const mediaQuery = window.matchMedia(DARK_MODE_MEDIA_QUERY);
 
-    const handleSchemeChange = (event: MediaQueryListEvent) =>
-      applyColorScheme(event.matches);
-
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "hidden") saveNow();
-    };
-
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY) setChangedElsewhere(true);
+      if (document.visibilityState === "hidden") {
+        saveNow();
+      }
     };
 
     mediaQuery.addEventListener("change", handleSchemeChange);

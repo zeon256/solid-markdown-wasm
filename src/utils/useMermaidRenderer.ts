@@ -1,4 +1,5 @@
-import mermaid, { type MermaidConfig } from "mermaid";
+import mermaid from "mermaid";
+import type { MermaidConfig } from "mermaid";
 import { onSettled } from "solid-js";
 
 const CACHE_KEY = "mermaid-cache-v3";
@@ -36,7 +37,7 @@ export const DEFAULT_MERMAID_CONFIG: MermaidConfigFn = (theme) => {
       // Backgrounds and Text
       mainBkg: bkgColor,
       nodeBkg: surfaceColor,
-      textColor: textColor,
+      textColor,
       nodeBorder: accent,
       clusterBkg: surfaceColor,
       clusterBorder: borderColor,
@@ -77,9 +78,13 @@ const getSystemTheme = (): "dark" | "default" => {
       .querySelector("[data-theme]")
       ?.getAttribute("data-theme");
 
-    if (attr === "dark") return "dark";
+    if (attr === "dark") {
+      return "dark";
+    }
 
-    if (attr === "light") return "default";
+    if (attr === "light") {
+      return "default";
+    }
 
     // Fallback to system preference
     return window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -111,7 +116,8 @@ function loadCache(): Map<string, string> {
     if (cached) {
       // SAFETY: CACHE_KEY is only written by saveCache() as JSON of
       // Map<string, string> entries; malformed data throws into the catch below.
-      const entries = JSON.parse(cached) as [string, string][];
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+      const entries = JSON.parse(cached) as Array<[string, string]>;
 
       return new Map(entries);
     }
@@ -222,11 +228,15 @@ export function useMermaidRenderer(
     for (const block of blocks) {
       const code = block.textContent?.trim() || "";
 
-      if (!code) continue;
+      if (!code) {
+        continue;
+      }
 
       const container = block.parentElement;
 
-      if (!container) continue;
+      if (!container) {
+        continue;
+      }
 
       // Skip if already processed UNLESS the code/theme/config changed
       const theme = getSystemTheme();

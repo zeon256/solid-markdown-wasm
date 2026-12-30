@@ -6,11 +6,8 @@ import App from "./App";
 
 const root = document.getElementById("root");
 
-if (import.meta.env.DEV && !(root instanceof HTMLElement)) {
-  throw new Error(
-    "Root element not found. Did you forget to add it to your index.html? Or maybe the id attribute got misspelled?",
-  );
+if (!root) {
+  throw new Error("index.html has no #root element to render into.");
 }
 
-// Non-null is safe: index.html always ships #root (checked in dev above).
-render(() => <App />, root!);
+render(() => <App />, root);

@@ -9,22 +9,20 @@ import {
   Play,
   X,
 } from "lucide";
-import init, { render_md, type Themes } from "markdown-renderer";
+import init, { render_md } from "markdown-renderer";
+import type { Themes } from "markdown-renderer";
 import {
-  type Component,
   Show,
   createEffect,
   createMemo,
   createSignal,
   onSettled,
 } from "solid-js";
+import type { Component } from "solid-js";
 import { createIcon, setIcon } from "../utils/icons";
+import { useMermaidRenderer } from "../utils/useMermaidRenderer";
+import type { MermaidConfigFn } from "../utils/useMermaidRenderer";
 import {
-  type MermaidConfigFn,
-  useMermaidRenderer,
-} from "../utils/useMermaidRenderer";
-import {
-  type ScrollMap,
   buildScrollMap,
   countLines,
   findScrollContainer,
@@ -32,6 +30,7 @@ import {
   offsetToLine,
   scrollEventTarget,
 } from "../utils/scrollSync";
+import type { ScrollMap } from "../utils/scrollSync";
 
 export type { Themes } from "markdown-renderer";
 
@@ -100,7 +99,7 @@ const extractIframes = (html: string): ExtractedHtml => {
   const iframeRegex = /<iframe[^>]*src="([^"]*)"[^>]*>.*?<\/iframe>/gi;
   const srcCounts = new Map<string, number>();
 
-  const newHtml = html.replace(iframeRegex, (match, src) => {
+  const newHtml = html.replaceAll(iframeRegex, (match, src: string) => {
     // Use src-based stable key with counter for multiple same-src iframes
     const count = srcCounts.get(src) || 0;
     srcCounts.set(src, count + 1);
@@ -183,7 +182,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
 
   // Reposition all iframes to overlay their placeholders
   const repositionIframes = () => {
-    if (!contentRef || !iframeOverlayRef || !containerRef) return;
+    if (!contentRef || !iframeOverlayRef || !containerRef) {
+      return;
+    }
 
     const containerRect = containerRef.getBoundingClientRect();
 
@@ -228,16 +229,22 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
   };
 
   const applyAnchorLine = () => {
-    if (anchorLine === null || !scroller) return;
+    if (anchorLine === null || !scroller) {
+      return;
+    }
 
     const map = getScrollMap();
 
-    if (!map) return;
+    if (!map) {
+      return;
+    }
 
     const before = scroller.scrollTop;
     const target = lineToOffset(map, anchorLine);
 
-    if (Math.abs(before - target) < 1) return;
+    if (Math.abs(before - target) < 1) {
+      return;
+    }
 
     // Instant even if the container sets `scroll-behavior: smooth`; a smooth
     // scroll would emit intermediate events indistinguishable from the user's.
@@ -246,11 +253,15 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     const after = scroller.scrollTop;
 
     // Only expect an event if the (clamped) position actually moved.
-    if (after !== before) ignoreScrollTop = after;
+    if (after !== before) {
+      ignoreScrollTop = after;
+    }
   };
 
   const handlePreviewScroll = () => {
-    if (!scroller) return;
+    if (!scroller) {
+      return;
+    }
 
     const top = scroller.scrollTop;
 
@@ -258,12 +269,16 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
       const expected = ignoreScrollTop;
       ignoreScrollTop = null;
 
-      if (Math.abs(top - expected) < 1) return;
+      if (Math.abs(top - expected) < 1) {
+        return;
+      }
     }
 
     const map = getScrollMap();
 
-    if (!map) return;
+    if (!map) {
+      return;
+    }
 
     anchorLine = offsetToLine(map, top);
     props.onScrollLine?.(anchorLine);
@@ -292,13 +307,17 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
 
   // Inject copy buttons into code block headers
   const injectCopyButtons = (immediateRenderMermaid: boolean) => {
-    if (!contentRef) return;
+    if (!contentRef) {
+      return;
+    }
 
     const headers = contentRef.querySelectorAll(".code-block-header");
 
     for (const header of headers) {
       // Skip if buttons already exist
-      if (header.querySelector(".code-block-copy")) continue;
+      if (header.querySelector(".code-block-copy")) {
+        continue;
+      }
 
       // Create button container for proper layout
       const buttonContainer = document.createElement("div");
@@ -328,7 +347,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
         maxBtn.className = "code-block-maximize";
         maxBtn.setAttribute("aria-label", "Show preview");
         setIcon(maxBtn, Maximize, ICON_SIZE);
-        buttonContainer.appendChild(maxBtn);
+        buttonContainer.append(maxBtn);
 
         // Create play/code toggle button
         const playBtn = document.createElement("button");
@@ -339,7 +358,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
         );
 
         setIcon(playBtn, initialStatus === "rendered" ? Code : Play, ICON_SIZE);
-        buttonContainer.appendChild(playBtn);
+        buttonContainer.append(playBtn);
       }
 
       // Create collapse/expand button
@@ -348,16 +367,16 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
       collapseBtn.setAttribute("aria-label", "Collapse code");
 
       setIcon(collapseBtn, ChevronsDownUp, ICON_SIZE);
-      buttonContainer.appendChild(collapseBtn);
+      buttonContainer.append(collapseBtn);
 
       // Create copy button
       const copyBtn = document.createElement("button");
       copyBtn.className = "code-block-copy";
       copyBtn.setAttribute("aria-label", "Copy code");
       setIcon(copyBtn, Copy, ICON_SIZE);
-      buttonContainer.appendChild(copyBtn);
+      buttonContainer.append(copyBtn);
 
-      header.appendChild(buttonContainer);
+      header.append(buttonContainer);
     }
   };
 
@@ -366,7 +385,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     const target = e.target;
 
     // Must be within our contentRef
-    if (!(target instanceof Element) || !contentRef?.contains(target)) return;
+    if (!(target instanceof Element) || !contentRef?.contains(target)) {
+      return;
+    }
 
     // Handle collapse button
     const collapseBtn = target.closest(".code-block-collapse");
@@ -376,7 +397,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
 
       const wrapper = collapseBtn.closest(".code-block-wrapper");
 
-      if (!wrapper) return;
+      if (!wrapper) {
+        return;
+      }
 
       const isCollapsed = wrapper.classList.toggle("collapsed");
 
@@ -398,7 +421,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
       e.stopPropagation();
       const wrapper = playBtn.closest(".code-block-wrapper");
 
-      if (!(wrapper instanceof HTMLElement)) return;
+      if (!(wrapper instanceof HTMLElement)) {
+        return;
+      }
 
       const mermaidPre = wrapper.querySelector("pre");
 
@@ -448,8 +473,8 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
               playBtn.dataset.iconSet = "code";
               playBtn.disabled = false;
             })
-            .catch((err) => {
-              console.error("Manual Mermaid render error:", err);
+            .catch((error_: unknown) => {
+              console.error("Manual Mermaid render error:", error_);
               mermaidPre.innerHTML = originalContent;
               playBtn.disabled = false;
             });
@@ -466,7 +491,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
       e.stopPropagation();
       const wrapper = maxBtn.closest(".code-block-wrapper");
 
-      if (!wrapper) return;
+      if (!wrapper) {
+        return;
+      }
 
       // 1. Try to find an existing SVG inside the Mermaid pre container
       // This avoids picking up the Maximize icon SVG
@@ -491,12 +518,12 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
           try {
             const svgMarkup = await renderMermaid(code, props.mermaidConfig);
             setFullScreenSvg(svgMarkup);
-          } catch (err) {
-            console.error("Failed to render Mermaid for preview:", err);
+          } catch (error_) {
+            console.error("Failed to render Mermaid for preview:", error_);
           }
         };
 
-        renderAndPreview();
+        void renderAndPreview();
       } else {
         // Final fallback: try to find the code tag
         const codeEl =
@@ -504,9 +531,10 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
           wrapper.querySelector("code");
 
         if (codeEl?.textContent) {
-          renderMermaid(codeEl.textContent.trim(), props.mermaidConfig).then(
-            setFullScreenSvg,
-          );
+          void renderMermaid(
+            codeEl.textContent.trim(),
+            props.mermaidConfig,
+          ).then(setFullScreenSvg);
         }
       }
 
@@ -531,7 +559,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
 
       const wrapper = copyBtn.closest(".code-block-wrapper");
 
-      if (!wrapper) return;
+      if (!wrapper) {
+        return;
+      }
 
       const codeEl = wrapper.querySelector("code");
       const preEl = wrapper.querySelector("pre");
@@ -540,7 +570,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
       // If codeEl is missing (e.g. Mermaid replaced it with SVG), check preEl's dataset
       const rawCode = codeEl?.textContent || preEl?.dataset.mermaidSource || "";
 
-      if (!rawCode) return;
+      if (!rawCode) {
+        return;
+      }
 
       navigator.clipboard
         .writeText(rawCode)
@@ -554,8 +586,8 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
             copyBtn.classList.remove("copied");
           }, 2000);
         })
-        .catch((err) => {
-          console.error("Failed to copy code:", err);
+        .catch((error_: unknown) => {
+          console.error("Failed to copy code:", error_);
         });
     }
   };
@@ -574,8 +606,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     });
 
     // Observe window scroll for repositioning
-    const handleScroll = () => repositionIframes();
-    window.addEventListener("scroll", handleScroll, true);
+    window.addEventListener("scroll", repositionIframes, true);
 
     // Initialize wasm module
     const loadWasm = async () => {
@@ -583,13 +614,17 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
         const initOutput = await init();
         console.debug(initOutput);
         console.debug("Loaded WASM successfully");
-      } catch (err) {
-        console.error("Error initializing WASM:", err);
+      } catch (error_) {
+        console.error("Error initializing WASM:", error_);
 
-        if (!disposed) setError(`Failed to initialize WASM: ${err}`);
+        if (!disposed) {
+          setError(`Failed to initialize WASM: ${String(error_)}`);
+        }
       }
 
-      if (disposed) return;
+      if (disposed) {
+        return;
+      }
 
       setLoadingWasm(false);
       props.onLoaded?.();
@@ -600,7 +635,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     return () => {
       disposed = true;
       document.removeEventListener("click", handleCodeBlockClick);
-      window.removeEventListener("scroll", handleScroll, true);
+      window.removeEventListener("scroll", repositionIframes, true);
       resizeObserver?.disconnect();
     };
   });
@@ -613,7 +648,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
         : undefined,
     (scrollContainer) => {
       // undefined: scroll sync is off or the preview is not mounted yet.
-      if (scrollContainer === undefined || !containerRef) return;
+      if (scrollContainer === undefined || !containerRef) {
+        return;
+      }
 
       const target = scrollContainer ?? findScrollContainer(containerRef);
       const eventTarget = scrollEventTarget(target);
@@ -635,7 +672,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
   // Markdown -> HTML (with iframes swapped for placeholders). Pure, so the
   // innerHTML binding and the DOM post-processing effect below share it.
   const rendered = createMemo(() => {
-    if (loadingWasm() || error()) return null;
+    if (loadingWasm() || error()) {
+      return null;
+    }
 
     const markdown = props.markdown;
     const theme = props.theme ?? "one-dark";
@@ -656,7 +695,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
       mermaidConfig: props.mermaidConfig,
     }),
     ({ doc, immediateRenderMermaid, mermaidConfig }) => {
-      if (!doc || !contentRef) return;
+      if (!doc || !contentRef) {
+        return;
+      }
 
       lineCount = doc.lineCount;
 
@@ -695,8 +736,8 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
               iframe.style.width = "100%";
               iframe.style.height = "100%";
               iframe.style.border = "none";
-              wrapper.appendChild(iframe);
-              iframeOverlayRef.appendChild(wrapper);
+              wrapper.append(iframe);
+              iframeOverlayRef.append(wrapper);
               iframeCache.set(id, {
                 iframe,
                 wrapper,
@@ -742,35 +783,39 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
       // Set by this effect's cleanup once a newer render (or unmount) supersedes it.
       let stale = false;
 
-      processBlocks(content, immediateRenderMermaid, mermaidConfig).then(() => {
-        if (stale) return;
+      void processBlocks(content, immediateRenderMermaid, mermaidConfig).then(
+        () => {
+          if (stale) {
+            return;
+          }
 
-        // Sync wrapper status with pre status after block processing
-        const pres = content.querySelectorAll("pre[data-mermaid-status]");
+          // Sync wrapper status with pre status after block processing
+          const pres = content.querySelectorAll("pre[data-mermaid-status]");
 
-        for (const pre of pres) {
-          const wrapper = pre.closest(".code-block-wrapper");
+          for (const pre of pres) {
+            const wrapper = pre.closest(".code-block-wrapper");
 
-          if (pre instanceof HTMLElement && wrapper instanceof HTMLElement) {
-            const status = pre.dataset.mermaidStatus;
-            wrapper.dataset.mermaidStatus = status;
+            if (pre instanceof HTMLElement && wrapper instanceof HTMLElement) {
+              const status = pre.dataset.mermaidStatus;
+              wrapper.dataset.mermaidStatus = status;
 
-            // Update toggle button icon if it exists
-            if (status === "rendered") {
-              const toggleBtn = wrapper.querySelector(".code-block-play");
+              // Update toggle button icon if it exists
+              if (status === "rendered") {
+                const toggleBtn = wrapper.querySelector(".code-block-play");
 
-              if (
-                toggleBtn instanceof HTMLButtonElement &&
-                toggleBtn.dataset.iconSet !== "code"
-              ) {
-                setIcon(toggleBtn, Code, ICON_SIZE);
-                toggleBtn.setAttribute("aria-label", "Show code");
-                toggleBtn.dataset.iconSet = "code";
+                if (
+                  toggleBtn instanceof HTMLButtonElement &&
+                  toggleBtn.dataset.iconSet !== "code"
+                ) {
+                  setIcon(toggleBtn, Code, ICON_SIZE);
+                  toggleBtn.setAttribute("aria-label", "Show code");
+                  toggleBtn.dataset.iconSet = "code";
+                }
               }
             }
           }
-        }
-      });
+        },
+      );
 
       // Observe content for size changes
       if (resizeObserver) {
@@ -833,7 +878,9 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
           class="mermaid-preview-overlay"
           onClick={() => setFullScreenSvg(null)}
           onKeyDown={(e) => {
-            if (e.key === "Escape") setFullScreenSvg(null);
+            if (e.key === "Escape") {
+              setFullScreenSvg(null);
+            }
           }}
           role="presentation"
           tabindex={-1}

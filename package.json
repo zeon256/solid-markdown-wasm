@@ -36,13 +36,14 @@
     "mermaid": "^11.12.2"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.90.0",
+    "@cloudflare/oxlint-config": "0.3.0",
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.3",
     "@types/node": "^26.6.12",
     "oxfmt": "0.75.0",
-    "oxlint": "1.90.0",
+    "oxlint": "1.99.0",
     "solid-js": "2.0.3",
+    "tsrs": "^7.1.0",
     "typescript": "~5.8.3",
     "vite": "^8.4.5",
     "vite-plugin-dts": "^4.5.4"

@@ -38,9 +38,9 @@ const SOURCEPOS_REGEX = /^(\d+):\d+-(\d+):\d+$/;
 
 export interface ScrollMap {
   /** Strictly increasing source lines. */
-  lines: number[];
+  lines: Array<number>;
   /** Non-decreasing scroll offsets matching `lines`. */
-  offsets: number[];
+  offsets: Array<number>;
 }
 
 const isDocumentScroller = (scroller: HTMLElement): boolean =>
@@ -77,7 +77,9 @@ export const countLines = (markdown: string): number => {
   let lines = 1;
 
   for (let i = 0; i < markdown.length; i++) {
-    if (markdown.charCodeAt(i) === 10) lines++;
+    if (markdown.charCodeAt(i) === 10) {
+      lines++;
+    }
   }
 
   return lines;
@@ -97,7 +99,7 @@ const addTextLinePoints = (
   firstLine: number,
   origin: number,
   range: Range,
-  points: ControlPoint[],
+  points: Array<ControlPoint>,
 ): void => {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   let line = firstLine;
@@ -107,7 +109,9 @@ const addTextLinePoints = (
   while (walker.nextNode()) {
     const node = walker.currentNode;
 
-    if (!(node instanceof Text)) continue;
+    if (!(node instanceof Text)) {
+      continue;
+    }
 
     const text = node.data;
     let i = 0;
@@ -125,14 +129,18 @@ const addTextLinePoints = (
 
         const rect = range.getClientRects()[0];
 
-        if (rect) points.push([line, rect.top - origin]);
+        if (rect) {
+          points.push([line, rect.top - origin]);
+        }
 
         atLineStart = false;
       }
 
       const newline = text.indexOf("\n", i);
 
-      if (newline < 0) break;
+      if (newline < 0) {
+        break;
+      }
 
       line++;
       atLineStart = true;
@@ -161,18 +169,22 @@ export const buildScrollMap = (
 
   // Line 1 maps to the very top so "source at top" means "preview at top",
   // even when the first block has margin or the scroller has padding.
-  const points: ControlPoint[] = [[1, 0]];
+  const points: Array<ControlPoint> = [[1, 0]];
 
   for (const element of content.querySelectorAll<HTMLElement>(
     ANCHOR_SELECTOR,
   )) {
     const match = SOURCEPOS_REGEX.exec(element.dataset.sourcepos ?? "");
 
-    if (!match) continue;
+    if (!match) {
+      continue;
+    }
 
     const rect = element.getBoundingClientRect();
 
-    if (rect.width === 0 && rect.height === 0) continue;
+    if (rect.width === 0 && rect.height === 0) {
+      continue;
+    }
 
     const startLine = Number(match[1]);
 
@@ -191,7 +203,9 @@ export const buildScrollMap = (
       const code = element.querySelector("pre > code");
 
       // Code starts on the line after the opening fence.
-      if (code) addTextLinePoints(code, startLine + 1, origin, range, points);
+      if (code) {
+        addTextLinePoints(code, startLine + 1, origin, range, points);
+      }
     }
   }
 
@@ -202,13 +216,15 @@ export const buildScrollMap = (
   // offset per line, then drop any point that would make the map go backwards.
   points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 
-  const lines: number[] = [];
-  const offsets: number[] = [];
+  const lines: Array<number> = [];
+  const offsets: Array<number> = [];
 
   for (const [line, offset] of points) {
     const last = lines.length - 1;
 
-    if (last >= 0 && (line === lines[last] || offset < offsets[last])) continue;
+    if (last >= 0 && (line === lines[last] || offset < offsets[last])) {
+      continue;
+    }
 
     lines.push(line);
     offsets.push(offset);
@@ -218,7 +234,7 @@ export const buildScrollMap = (
 };
 
 /** Index of the last element of `values` (ascending) that is <= `target`, or -1. */
-const lastIndexAtOrBelow = (values: number[], target: number): number => {
+const lastIndexAtOrBelow = (values: Array<number>, target: number): number => {
   let lo = 0;
   let hi = values.length - 1;
   let found = -1;
@@ -237,12 +253,20 @@ const lastIndexAtOrBelow = (values: number[], target: number): number => {
   return found;
 };
 
-const interpolate = (from: number[], to: number[], value: number): number => {
+const interpolate = (
+  from: Array<number>,
+  to: Array<number>,
+  value: number,
+): number => {
   const i = lastIndexAtOrBelow(from, value);
 
-  if (i < 0) return to[0];
+  if (i < 0) {
+    return to[0];
+  }
 
-  if (i === from.length - 1) return to[i];
+  if (i === from.length - 1) {
+    return to[i];
+  }
 
   const t = (value - from[i]) / (from[i + 1] - from[i]);
 

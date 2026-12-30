@@ -14,11 +14,11 @@ export interface MarkdownFile {
 }
 
 export interface Workspace {
-  files: MarkdownFile[];
+  files: Array<MarkdownFile>;
   /** Explicit folders, so empty ones survive a reload. */
-  folders: string[];
+  folders: Array<string>;
   /** Ids of the files open as tabs, in tab order. */
-  openIds: string[];
+  openIds: Array<string>;
   /** Null when no tab is open. */
   activeId: string | null;
 }
@@ -87,6 +87,7 @@ const decodeWorkspace = (raw: string): Workspace | null => {
   // SAFETY: only `version` and the array checks are trusted from this
   // assertion; every entry is coerced with String() and validated below, and
   // a null entry throws into the caller's catch.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const stored = JSON.parse(raw) as Partial<StoredWorkspace> | null;
 
   if (
@@ -131,7 +132,9 @@ const decodeWorkspace = (raw: string): Workspace | null => {
     ) &&
     folders.every((folder) => isValidPath(folder, true));
 
-  if (!valid) return null;
+  if (!valid) {
+    return null;
+  }
 
   const openIds = [...new Set(stored.openIds.map(String))].filter((id) =>
     ids.has(id),
@@ -152,7 +155,9 @@ const setAside = (raw: string | null): Workspace => {
   console.warn(`Saved workspace is unreadable; kept it as "${BACKUP_KEY}".`);
 
   try {
-    if (raw !== null) localStorage.setItem(BACKUP_KEY, raw);
+    if (raw !== null) {
+      localStorage.setItem(BACKUP_KEY, raw);
+    }
   } catch {
     // Nowhere to keep it; the fresh workspace replaces it on the next save.
   }
@@ -166,7 +171,9 @@ export const loadWorkspace = (): Workspace => {
   try {
     raw = localStorage.getItem(STORAGE_KEY);
 
-    if (raw === null) return defaultWorkspace();
+    if (raw === null) {
+      return defaultWorkspace();
+    }
 
     return decodeWorkspace(raw) ?? setAside(raw);
   } catch {
@@ -207,11 +214,15 @@ export const saveWorkspace = (workspace: Workspace): boolean => {
 export const openPath = (workspace: Workspace, path: string): Workspace => {
   const file = workspace.files.find((candidate) => candidate.path === path);
 
-  if (!file) return workspace;
+  if (!file) {
+    return workspace;
+  }
 
   const open = workspace.openIds.includes(file.id);
 
-  if (open && workspace.activeId === file.id) return workspace;
+  if (open && workspace.activeId === file.id) {
+    return workspace;
+  }
 
   return {
     ...workspace,
@@ -229,9 +240,11 @@ export const activate = (workspace: Workspace, id: string): Workspace =>
 /** Close tabs; a closed active tab hands over to its right, else left, neighbour. */
 export const closeTabs = (
   workspace: Workspace,
-  ids: readonly string[],
+  ids: ReadonlyArray<string>,
 ): Workspace => {
-  if (!workspace.openIds.some((id) => ids.includes(id))) return workspace;
+  if (!workspace.openIds.some((id) => ids.includes(id))) {
+    return workspace;
+  }
 
   const openIds = workspace.openIds.filter((id) => !ids.includes(id));
 
@@ -290,7 +303,9 @@ export const freePath = (
 
   let n = 1;
 
-  while (taken(folder + name(n))) n += 1;
+  while (taken(folder + name(n))) {
+    n += 1;
+  }
 
   return folder + name(n);
 };
@@ -307,16 +322,21 @@ const keepEmptiedFolder = (workspace: Workspace, path: string): Workspace => {
     workspace.files.some((file) => file.path.startsWith(folder)) ||
     workspace.folders.some((existing) => existing.startsWith(folder));
 
-  if (folder === "" || occupied) return workspace;
+  if (folder === "" || occupied) {
+    return workspace;
+  }
 
   return { ...workspace, folders: [...workspace.folders, folder] };
 };
 
 const movedPath = (path: string, from: string, to: string) => {
-  if (path === from) return to;
+  if (path === from) {
+    return to;
+  }
 
-  if (isFolder(from) && path.startsWith(from))
+  if (isFolder(from) && path.startsWith(from)) {
     return to + path.slice(from.length);
+  }
 
   return path;
 };
@@ -337,8 +357,9 @@ export const applyTreeMutation = (
         return { ...workspace, folders: [...workspace.folders, event.path] };
       }
 
-      if (workspace.files.some((file) => file.path === event.path))
+      if (workspace.files.some((file) => file.path === event.path)) {
         return workspace;
+      }
 
       return {
         ...workspace,

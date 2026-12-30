@@ -3,7 +3,7 @@ import type { Themes } from "solid-markdown-wasm";
 export type { Themes };
 
 /** All available code highlighting themes from the Rust markdown-renderer. */
-export const CODE_THEMES: readonly Themes[] = [
+export const CODE_THEMES: ReadonlyArray<Themes> = [
   "1337",
   "OneHalfDark",
   "OneHalfLight",

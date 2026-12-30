@@ -10,7 +10,7 @@ console.log("Processing wasm-pack output to use external .wasm file...");
 
 try {
   // Read the generated JavaScript file
-  const content = readFileSync(JS_FILE, "utf-8");
+  const content = readFileSync(JS_FILE, "utf8");
 
   // Modify the import to use ?url suffix for Vite
   // This tells Vite to treat it as an asset URL instead of a module to bundle
@@ -20,7 +20,7 @@ try {
   );
 
   if (content !== modifiedContent) {
-    writeFileSync(JS_FILE, modifiedContent, "utf-8");
+    writeFileSync(JS_FILE, modifiedContent, "utf8");
     console.log("✓ Modified wasm import to use ?url suffix");
   } else {
     console.log("⚠ No modifications needed or pattern not found");
@@ -37,7 +37,7 @@ try {
   }
 
   console.log("✓ Post-processing complete");
-} catch (err) {
-  console.error("Error processing wasm package:", err);
+} catch (error) {
+  console.error("Error processing wasm package:", error);
   process.exit(1);
 }
