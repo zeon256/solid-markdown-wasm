@@ -1,0 +1,1 @@
+import{r as e}from"./graphlib-DTuMY05M-BmhXEvQL.js";var t=4;function n(n){return e(n,t)}export{n as t};
