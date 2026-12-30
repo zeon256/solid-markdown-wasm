@@ -1,3 +1,4 @@
+import { Portal } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
 import {
   Check,
@@ -176,6 +177,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
   let containerRef: HTMLDivElement | undefined;
   // Fixed overlay container for iframes - never moves in DOM
   let iframeOverlayRef: HTMLDivElement | undefined;
+  let previewRef: HTMLDivElement | undefined;
 
   // ResizeObserver to reposition iframes when layout changes
   let resizeObserver: ResizeObserver | undefined;
@@ -839,6 +841,25 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     },
   );
 
+  // The open preview holds focus so Escape reaches it; closing gives it back.
+  createEffect(
+    () => fullScreenSvg() !== null,
+    (open) => {
+      if (!open) {
+        return;
+      }
+
+      const previous = document.activeElement;
+      previewRef?.focus();
+
+      return () => {
+        if (previous instanceof HTMLElement) {
+          previous.focus({ preventScroll: true });
+        }
+      };
+    },
+  );
+
   return (
     <div>
       {error() && <div style={{ color: "red" }}>{error()}</div>}
@@ -872,38 +893,42 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
         </div>
       </Show>
 
-      {/* Full Screen Preview Modal */}
+      {/* Full Screen Preview Modal. In <body>, because an ancestor's stacking
+          context would trap its z-index and let the host page paint over it. */}
       <Show when={fullScreenSvg()}>
-        <div
-          class="mermaid-preview-overlay"
-          onClick={() => setFullScreenSvg(null)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              setFullScreenSvg(null);
-            }
-          }}
-          role="presentation"
-          tabindex={-1}
-        >
+        <Portal>
           <div
-            class="mermaid-preview-content"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
+            ref={previewRef}
+            class="mermaid-preview-overlay"
+            onClick={() => setFullScreenSvg(null)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
                 setFullScreenSvg(null);
               }
             }}
             role="presentation"
-            innerHTML={fullScreenSvg() ?? ""}
-          />
-          <button
-            class="mermaid-preview-close"
-            type="button"
-            aria-label="Close preview"
-            onClick={() => setFullScreenSvg(null)}
+            tabindex={-1}
           >
-            {createIcon(X, 24)}
-          </button>
-        </div>
+            <div
+              class="mermaid-preview-content"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) {
+                  setFullScreenSvg(null);
+                }
+              }}
+              role="presentation"
+              innerHTML={fullScreenSvg() ?? ""}
+            />
+            <button
+              class="mermaid-preview-close"
+              type="button"
+              aria-label="Close preview"
+              onClick={() => setFullScreenSvg(null)}
+            >
+              {createIcon(X, 24)}
+            </button>
+          </div>
+        </Portal>
       </Show>
     </div>
   );
