@@ -30,7 +30,7 @@ export default defineConfig({
         return new Promise((resolvePromise, reject) => {
           console.log("Building WASM...");
           exec(
-            "cd markdown-renderer && wasm-pack build --target web --release --features sanitize && cd .. && bun process_wasm_pkg.js",
+            "cd markdown-renderer && wasm-pack build --target web --release --features sanitize && cd .. && node process_wasm_pkg.js",
             (err, stdout, stderr) => {
               if (err) {
                 console.log("Stdout:", stdout);

@@ -34,7 +34,7 @@ Visit [live-preview.inve.rs](https://live-preview.inve.rs "live-preview") to see
 Run it locally from the repository root:
 
 ```bash
-bun run example:dev
+pnpm example:dev
 ```
 
 ## Installation
@@ -54,7 +54,7 @@ This library uses WebAssembly. To ensure the WASM binary is kept separate (not i
 ```bash
 npm install -D vite-plugin-wasm
 # or
-bun add -d vite-plugin-wasm
+pnpm add -D vite-plugin-wasm
 ```
 
 ### Update your `vite.config.ts`:
@@ -334,7 +334,7 @@ which is [called](./vite.config.ts) by [vite](https://vite.dev/ "vite website").
 
 ### Supply Chain Security
 
-- **SHA-pinned GitHub Actions**: All 14 CI/CD actions are pinned to immutable commit SHAs, preventing supply chain attacks from compromised action tags. [Verify with `bun verify-actions.ts`]
+- **SHA-pinned GitHub Actions**: All CI/CD actions are pinned to immutable commit SHAs, preventing supply chain attacks from compromised action tags. [Verify with `node verify-actions.ts`]
 - **NPM Trusted Publishing**: Uses OIDC instead of long-lived tokens, with cryptographic provenance attestations for every release
 
 ### Runtime Security
@@ -362,12 +362,17 @@ You will need the following tools to compile from source
 
 - [Rust compiler](https://www.rust-lang.org/ "rust compiler")
 - [wasm-pack](https://github.com/rustwasm/wasm-pack "wasm-pack")
-- [NodeJS/Bun](https://bun.sh/ "bun runtime")
+- [Node.js](https://nodejs.org/ "Node.js") 24 or later
+- [pnpm](https://pnpm.io/ "pnpm")
 
 Then run the following
 
 ```bash
-bun run build
+# The JS package depends on the WASM package, so build that first
+(cd markdown-renderer && wasm-pack build --target web --release --features sanitize)
+node process_wasm_pkg.js
+pnpm install
+pnpm build
 ```
 
 ## Performance Optimizations

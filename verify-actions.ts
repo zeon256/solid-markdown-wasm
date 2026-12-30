@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 /**
  * GitHub Actions SHA Verifier
  *
@@ -6,9 +6,9 @@
  * are pinned to the correct commit SHAs for their tagged versions.
  *
  * Usage:
- *   bun verify-actions.ts                    # Verify all workflow files
- *   bun verify-actions.ts --update         # Update SHAs to latest versions
- *   bun verify-actions.ts --strict         # Fail on any mismatch
+ *   node verify-actions.ts                    # Verify all workflow files
+ *   node verify-actions.ts --update         # Update SHAs to latest versions
+ *   node verify-actions.ts --strict         # Fail on any mismatch
  *
  * Why SHA pinning?
  * - Prevents supply chain attacks where a compromised action tag could execute malicious code
@@ -16,8 +16,7 @@
  * - Required by many security compliance frameworks (SLSA, SSDF, etc.)
  */
 
-import { readFile, writeFile } from "node:fs/promises";
-import { glob } from "glob";
+import { glob, readFile, writeFile } from "node:fs/promises";
 
 interface ActionInfo {
   owner: string;
@@ -334,7 +333,9 @@ async function main() {
   }
 
   // Find all workflow files
-  const workflowFiles = await glob(".github/workflows/**/*.{yml,yaml}");
+  const workflowFiles = await Array.fromAsync(
+    glob(".github/workflows/**/*.{yml,yaml}"),
+  );
 
   if (workflowFiles.length === 0) {
     console.log("❌ No workflow files found in .github/workflows/");

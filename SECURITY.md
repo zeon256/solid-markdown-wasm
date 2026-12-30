@@ -21,11 +21,11 @@ All GitHub Actions in our CI/CD workflows are pinned to specific commit SHAs rat
 
 | Workflow              | Actions Pinned    |
 | --------------------- | ----------------- |
-| `build-release.yml`   | 10 actions pinned |
-| `github-pages.yml`    | 4 actions pinned  |
-| `quality-checks.yaml` | 5 actions pinned  |
+| `build-release.yml`   | 11 actions pinned |
+| `github-pages.yml`    | 5 actions pinned  |
+| `quality-checks.yaml` | 7 actions pinned  |
 
-**Verification:** Run `bun verify-actions.ts` to verify all actions are correctly pinned.
+**Verification:** Run `node verify-actions.ts` to verify all actions are correctly pinned.
 
 #### NPM Trusted Publishing (OIDC)
 
@@ -59,17 +59,17 @@ The Markdown renderer runs in a WebAssembly sandbox, providing:
 
 ### 3. Development Security
 
-#### Dependency Installation Security (Bun)
+#### Dependency Installation Security (pnpm)
 
-We use Bun's `minimumReleaseAge` feature in `bunfig.toml` to mitigate supply chain attacks:
+We use pnpm's `minimumReleaseAge` setting in `pnpm-workspace.yaml` to mitigate supply chain attacks:
 
-```toml
-[install]
-# Only install package versions published at least 7 days ago
-minimumReleaseAge = 604800
+```yaml
+# Only install package versions published at least 7 days ago (in minutes).
+minimumReleaseAge: 10080
 
-# Packages that bypass the age requirement
-minimumReleaseAgeExcludes = ["@types/bun", "typescript"]
+# Packages that bypass the age requirement.
+minimumReleaseAgeExclude:
+  - typescript
 ```
 
 **Benefits:**
@@ -80,9 +80,9 @@ minimumReleaseAgeExcludes = ["@types/bun", "typescript"]
 
 #### Dependency Locking & Auditing
 
-- `package-lock.json` / `bun.lockb` committed for reproducible installs
+- `pnpm-lock.yaml` committed for reproducible installs
 - Biome.js used for linting and formatting (security-focused rules)
-- Regular dependency audits via `npm audit` / `bun audit`
+- Regular dependency audits via `pnpm audit`
 
 #### Code Quality
 
@@ -141,6 +141,7 @@ To customize sanitization (not recommended), you would need to fork the underlyi
 | 2026-04-01 | Implemented SHA pinning          | All 14 GitHub Actions pinned to immutable SHAs          |
 | 2026-04-01 | Enabled NPM Trusted Publishing   | Removed NPM_TOKEN, using OIDC with provenance           |
 | 2026-04-01 | Added Bun release age protection | `bunfig.toml` configured with 7-day minimum release age |
+| 2026-12-30 | Migrated from Bun to pnpm        | Release age protection moved to `pnpm-workspace.yaml`   |
 
 ## Acknowledgments
 
