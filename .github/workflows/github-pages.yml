@@ -5,6 +5,11 @@ on:
     branches:
       - main
 
+# Deploys finish in any order, so an older one could replace a newer one.
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
