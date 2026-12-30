@@ -38,6 +38,21 @@ export type { Themes } from "markdown-renderer";
 // Icon size constant
 const ICON_SIZE = 16;
 
+// Cancels the browser's own dialog box, so the preview looks the way its
+// `.mermaid-preview-*` classes say and nothing else.
+const PREVIEW_DIALOG_STYLE: JSX.CSSProperties = {
+  width: "100%",
+  height: "100%",
+  "max-width": "none",
+  "max-height": "none",
+  margin: 0,
+  padding: 0,
+  border: "none",
+  overflow: "visible",
+  color: "inherit",
+  background: "none",
+};
+
 // Generate a stable hash from iframe src for consistent keys across renders
 const hashSrc = (src: string): string => {
   let hash = 0;
@@ -177,7 +192,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
   let containerRef: HTMLDivElement | undefined;
   // Fixed overlay container for iframes - never moves in DOM
   let iframeOverlayRef: HTMLDivElement | undefined;
-  let previewRef: HTMLDivElement | undefined;
+  let previewRef: HTMLDialogElement | undefined;
 
   // ResizeObserver to reposition iframes when layout changes
   let resizeObserver: ResizeObserver | undefined;
@@ -841,22 +856,14 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     },
   );
 
-  // The open preview holds focus so Escape reaches it; closing gives it back.
+  // Modal, so the browser keeps focus inside, closes it on Escape and gives
+  // focus back afterwards.
   createEffect(
     () => fullScreenSvg() !== null,
     (open) => {
-      if (!open) {
-        return;
+      if (open) {
+        previewRef?.showModal();
       }
-
-      const previous = document.activeElement;
-      previewRef?.focus();
-
-      return () => {
-        if (previous instanceof HTMLElement) {
-          previous.focus({ preventScroll: true });
-        }
-      };
     },
   );
 
@@ -893,41 +900,39 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
         </div>
       </Show>
 
-      {/* Full Screen Preview Modal. In <body>, because an ancestor's stacking
-          context would trap its z-index and let the host page paint over it. */}
+      {/* Full Screen Preview Modal. In <body>, because an ancestor that gets
+          hidden would hide the dialog but leave the page blocked by it. */}
       <Show when={fullScreenSvg()}>
         <Portal>
-          <div
+          <dialog
             ref={previewRef}
-            class="mermaid-preview-overlay"
-            onClick={() => setFullScreenSvg(null)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                setFullScreenSvg(null);
-              }
-            }}
-            role="presentation"
-            tabindex={-1}
+            aria-label="Diagram preview"
+            style={PREVIEW_DIALOG_STYLE}
+            onClose={() => setFullScreenSvg(null)}
           >
+            {/* A click anywhere, ✕ included, closes the preview. Through the
+                dialog, as unmounting it alone would not give focus back.
+                Focused on open, or a link in the diagram would be. */}
             <div
-              class="mermaid-preview-content"
-              onClick={(e) => {
-                if (e.target === e.currentTarget) {
-                  setFullScreenSvg(null);
-                }
-              }}
+              class="mermaid-preview-overlay"
+              onClick={() => previewRef?.close()}
               role="presentation"
-              innerHTML={fullScreenSvg() ?? ""}
-            />
-            <button
-              class="mermaid-preview-close"
-              type="button"
-              aria-label="Close preview"
-              onClick={() => setFullScreenSvg(null)}
+              tabindex={-1}
+              autofocus
             >
-              {createIcon(X, 24)}
-            </button>
-          </div>
+              <div
+                class="mermaid-preview-content"
+                innerHTML={fullScreenSvg() ?? ""}
+              />
+              <button
+                class="mermaid-preview-close"
+                type="button"
+                aria-label="Close preview"
+              >
+                {createIcon(X, 24)}
+              </button>
+            </div>
+          </dialog>
         </Portal>
       </Show>
     </div>
