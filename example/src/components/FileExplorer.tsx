@@ -25,7 +25,6 @@ const styles = stylex.create({
     height: 24,
     padding: 0,
     borderWidth: 0,
-    borderRadius: 4,
     backgroundColor: {
       default: "transparent",
       ":hover": color.hover,
@@ -57,6 +56,7 @@ const styles = stylex.create({
     "--trees-theme-scrollbar-thumb": color.border,
     "--trees-font-family-override": font.sans,
     "--trees-font-size-override": "13px",
+    "--trees-border-radius-override": "0px",
   },
 });
 

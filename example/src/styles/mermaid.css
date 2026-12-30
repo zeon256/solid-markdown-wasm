@@ -52,7 +52,6 @@
   color: var(--fgColor-danger);
   background: transparent;
   border: 1px solid var(--borderColor-danger);
-  border-radius: 0.5rem;
 }
 
 /* Clickable mermaid diagrams */
@@ -114,7 +113,6 @@
   color: white;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 0.5rem;
   cursor: pointer;
 }
 

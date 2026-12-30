@@ -47,6 +47,7 @@ import {
   EDITOR_THEME_DARK,
   EDITOR_THEME_LIGHT,
   defineEditorThemes,
+  squareContextMenu,
   syncEditorScroll,
 } from "./editor";
 import { color, font } from "./tokens.stylex";
@@ -94,7 +95,6 @@ const styles = stylex.create({
     padding: 4,
     marginBlock: 10,
     marginInline: 16,
-    borderRadius: 8,
     backgroundColor: color.surface,
     borderWidth: 1,
     borderStyle: "solid",
@@ -104,7 +104,6 @@ const styles = stylex.create({
     flexGrow: 1,
     height: 30,
     borderWidth: 0,
-    borderRadius: 6,
     backgroundColor: "transparent",
     color: color.muted,
     font: "inherit",
@@ -549,6 +548,7 @@ const App: Component = () => {
                 editorInstance = editor;
                 // Runs before `theme` is first applied, so the themes exist.
                 defineEditorThemes(monaco);
+                squareContextMenu(editor);
                 scrollEditorToLine = syncEditorScroll(monaco, editor, (line) =>
                   previewScroll?.scrollToLine(line),
                 );
