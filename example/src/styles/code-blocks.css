@@ -8,7 +8,6 @@
   overflow: hidden;
   margin-bottom: 1rem;
   border: 1px solid var(--borderColor-default);
-  border-radius: 0.75rem;
   background: var(--bgColor-subtle);
   box-shadow: var(--shadow-elevated);
 }
@@ -16,7 +15,6 @@
 .markdown-body .code-block-wrapper pre {
   margin: 0;
   border: 0;
-  border-radius: 0;
   box-shadow: none;
 }
 
@@ -58,7 +56,6 @@
   color: var(--fgColor-muted);
   background: transparent;
   border: 1px solid var(--borderColor-muted);
-  border-radius: 0.35rem;
   cursor: pointer;
   transition: all 0.15s ease;
 }

@@ -50,6 +50,30 @@ export const defineEditorThemes = (monaco: Monaco) => {
   });
 };
 
+/**
+ * Square the context menu's corners. Monaco draws it in a shadow root of its
+ * own, which index.css can't reach.
+ */
+export const squareContextMenu = (editor: Editor) => {
+  const node = editor.getDomNode();
+
+  if (!node) return;
+
+  const sheet = new CSSStyleSheet();
+
+  sheet.replaceSync("* { border-radius: 0 !important; }");
+
+  const observer = new MutationObserver(() => {
+    const root = node.querySelector(":scope > .shadow-root-host")?.shadowRoot;
+
+    if (root && !root.adoptedStyleSheets.includes(sheet))
+      root.adoptedStyleSheets.push(sheet);
+  });
+
+  observer.observe(node, { childList: true });
+  editor.onDidDispose(() => observer.disconnect());
+};
+
 // Line 1 starts at the very top (above Monaco's padding), mirroring the
 // preview, which maps line 1 to scrollTop 0.
 const lineTop = (editor: Editor, line: number) =>

@@ -199,7 +199,7 @@ export function useMermaidRenderer(
       console.error("Mermaid render error:", error);
 
       const errorSvg = `
-        <div class="mermaid-error" style="color: red; padding: 1rem; border: 1px solid red; border-radius: 4px;">
+        <div class="mermaid-error" style="color: red; padding: 1rem; border: 1px solid red;">
           <strong>Mermaid Error:</strong><br/>
           ${error instanceof Error ? error.message : "Unknown error"}
         </div>

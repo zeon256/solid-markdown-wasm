@@ -93,7 +93,6 @@ const styles = stylex.create({
     borderWidth: 1,
     borderStyle: "solid",
     borderColor: color.border,
-    borderRadius: 6,
     backgroundColor: color.bg,
     color: color.fg,
     font: "inherit",
@@ -105,10 +104,6 @@ const styles = stylex.create({
     outlineOffset: 1,
   },
   checkbox: {
-    width: 15,
-    height: 15,
-    margin: 0,
-    accentColor: color.accent,
     cursor: "pointer",
   },
   separator: {
@@ -135,7 +130,6 @@ const styles = stylex.create({
     borderWidth: 1,
     borderStyle: "solid",
     borderColor: color.border,
-    borderRadius: 6,
     backgroundColor: {
       default: "transparent",
       ":hover": color.hover,

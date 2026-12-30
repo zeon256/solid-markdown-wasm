@@ -72,7 +72,6 @@ const styles = stylex.create({
     height: 22,
     padding: 0,
     borderWidth: 0,
-    borderRadius: 4,
     backgroundColor: {
       default: "transparent",
       ":hover": color.hover,

@@ -13,3 +13,34 @@
 *::after {
   box-sizing: border-box;
 }
+
+/* Sharp corners everywhere: Monaco rounds its widgets, some of them inline. */
+.monaco-editor,
+.monaco-editor *,
+.monaco-editor *::before,
+.monaco-editor *::after {
+  border-radius: 0 !important;
+}
+
+/* The file tree has no variable for its scrollbar's corners. */
+[data-file-tree-virtualized-scroll]::-webkit-scrollbar-thumb {
+  border-radius: 0;
+}
+
+/* Native checkboxes have rounded corners that can't be styled away. */
+input[type="checkbox"] {
+  appearance: none;
+  flex-shrink: 0;
+  margin: 0;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--fgColor-muted);
+  background: var(--bgColor-default);
+  vertical-align: -2px;
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--borderColor-accent-emphasis);
+  background: var(--borderColor-accent-emphasis) url("./assets/check.svg")
+    center / 11px no-repeat;
+}

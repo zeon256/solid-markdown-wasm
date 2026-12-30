@@ -28,7 +28,6 @@ const styles = stylex.create({
     borderWidth: 1,
     borderStyle: "solid",
     borderColor: color.border,
-    borderRadius: 8,
     backgroundColor: color.bg,
     boxShadow: "0 8px 24px rgba(0, 0, 0, 0.18)",
   },
@@ -45,7 +44,6 @@ const styles = stylex.create({
     height: 28,
     paddingInline: 8,
     borderWidth: 0,
-    borderRadius: 4,
     backgroundColor: {
       default: "transparent",
       ":hover": color.hover,
