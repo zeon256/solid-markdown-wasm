@@ -22,9 +22,9 @@
   "devDependencies": {
     "@solidjs/vite-plugin": "3.0.1",
     "@stylexjs/unplugin": "0.19.1",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "typescript": "^5.7.2",
-    "vite": "^8.3.8",
+    "vite": "^8.4.5",
     "vite-plugin-wasm": "^3.6.0"
   }
 }

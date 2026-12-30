@@ -362,7 +362,7 @@ You will need the following tools to compile from source
 
 - [Rust compiler](https://www.rust-lang.org/ "rust compiler")
 - [wasm-pack](https://github.com/rustwasm/wasm-pack "wasm-pack")
-- [Node.js](https://nodejs.org/ "Node.js") 24 or later
+- [Node.js](https://nodejs.org/ "Node.js") 26 or later
 - [pnpm](https://pnpm.io/ "pnpm")
 
 Then run the following

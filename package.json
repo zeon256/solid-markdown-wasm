@@ -39,12 +39,12 @@
     "@oxlint/plugins": "1.90.0",
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.3",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "oxfmt": "0.75.0",
     "oxlint": "1.90.0",
     "solid-js": "2.0.3",
     "typescript": "~5.8.3",
-    "vite": "^8.3.8",
+    "vite": "^8.4.5",
     "vite-plugin-dts": "^4.5.4"
   },
   "peerDependencies": {
