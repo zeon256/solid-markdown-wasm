@@ -34,7 +34,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
         with:
-          node-version: 24
+          node-version: 26
       - name: Set up pnpm # version comes from "packageManager" in package.json
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - name: Build Rust project
@@ -60,7 +60,7 @@ jobs:
       - name: Setup Node.js for NPM OIDC
         uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
         with:
-          node-version: 24
+          node-version: 26
           registry-url: "https://registry.npmjs.org"
       - name: Publish Library to NPM (dry run)
         continue-on-error: true
@@ -92,7 +92,7 @@ jobs:
         with:
           # semantic-release publishes with this Node's npm; trusted publishing
           # needs npm >= 11.5.1, which Node 22 does not ship.
-          node-version: 24
+          node-version: 26
           registry-url: "https://registry.npmjs.org"
       - name: Set up pnpm # version comes from "packageManager" in package.json
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
