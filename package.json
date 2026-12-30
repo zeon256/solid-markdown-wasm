@@ -6,9 +6,6 @@
     "type": "git",
     "url": "git+https://github.com/zeon256/solid-markdown-wasm.git"
   },
-  "workspaces": [
-    "example"
-  ],
   "files": [
     "dist",
     "package.json",
@@ -26,8 +23,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "example:dev": "cd example && bun run dev",
-    "example:build": "cd example && bun run build",
+    "example:dev": "pnpm --dir example dev",
+    "example:build": "pnpm --dir example build",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint",
@@ -42,6 +39,7 @@
     "@oxlint/plugins": "1.90.0",
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.3",
+    "@types/node": "^22.20.8",
     "oxfmt": "0.75.0",
     "oxlint": "1.90.0",
     "solid-js": "2.0.3",
@@ -52,5 +50,6 @@
   "peerDependencies": {
     "@solidjs/web": "^2.0.3",
     "solid-js": "^2.0.3"
-  }
+  },
+  "packageManager": "pnpm@11.9.0"
 }

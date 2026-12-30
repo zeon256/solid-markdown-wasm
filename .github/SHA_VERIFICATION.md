@@ -98,25 +98,29 @@ API Endpoint: https://api.github.com/repos/actions/cache/git/refs/tags/v4.2.3
 
 ---
 
-## oven-sh/setup-bun@v2.0.1
+## pnpm/action-setup@v6.1.1
 
-API Endpoint: https://api.github.com/repos/oven-sh/setup-bun/git/refs/tags/v2.0.1
+API Endpoint: https://api.github.com/repos/pnpm/action-setup/git/refs/tags/v6.1.1
 
 ```json
 {
-  "ref": "refs/tags/v2.0.1",
-  "node_id": "REF_kwDOHo5WG7ByZWZzL3RhZ3MvdjIuMC4x",
-  "url": "https://api.github.com/repos/oven-sh/setup-bun/git/refs/tags/v2.0.1",
+  "ref": "refs/tags/v6.1.1",
+  "node_id": "MDM6UmVmMjYyMjg5NzQ3OnJlZnMvdGFncy92Ni4xLjE=",
+  "url": "https://api.github.com/repos/pnpm/action-setup/git/refs/tags/v6.1.1",
   "object": {
-    "sha": "4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5",
-    "type": "commit",
-    "url": "https://api.github.com/repos/oven-sh/setup-bun/git/commits/4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5"
+    "sha": "9bbca1e9dc2902adb87e8780fe5c98796985a62d",
+    "type": "tag",
+    "url": "https://api.github.com/repos/pnpm/action-setup/git/tags/9bbca1e9dc2902adb87e8780fe5c98796985a62d"
   }
 }
 ```
 
-**Commit SHA:** `4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5`
-**Human Verification:** https://github.com/oven-sh/setup-bun/commit/4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5
+**Note:** This is a tag object, not a direct commit. Fetching the annotated tag:
+
+API Endpoint: https://api.github.com/repos/pnpm/action-setup/git/tags/9bbca1e9dc2902adb87e8780fe5c98796985a62d
+
+**Commit SHA:** `73e46992e05b19abd31f2f3c20e0e7370d762115`
+**Human Verification:** https://github.com/pnpm/action-setup/commit/73e46992e05b19abd31f2f3c20e0e7370d762115
 
 ---
 
@@ -215,7 +219,7 @@ API Endpoint: https://api.github.com/repos/JamesIves/github-pages-deploy-action/
 | actions/checkout                     | v4.2.2  | `11bd71901bbe5b1630ceea73d27597364c9af683` | https://github.com/actions/checkout/commit/11bd71901bbe5b1630ceea73d27597364c9af683                     |
 | actions-rs/toolchain                 | v1.0.7  | `16499b5e05bf2e26879000db0c1d13f7e13fa3af` | https://github.com/actions-rs/toolchain/commit/16499b5e05bf2e26879000db0c1d13f7e13fa3af                 |
 | actions/cache                        | v4.2.3  | `5a3ec84eff668545956fd18022155c47e93e2684` | https://github.com/actions/cache/commit/5a3ec84eff668545956fd18022155c47e93e2684                        |
-| oven-sh/setup-bun                    | v2.0.1  | `4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5` | https://github.com/oven-sh/setup-bun/commit/4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5                    |
+| pnpm/action-setup                    | v6.1.1  | `73e46992e05b19abd31f2f3c20e0e7370d762115` | https://github.com/pnpm/action-setup/commit/73e46992e05b19abd31f2f3c20e0e7370d762115                    |
 | actions/upload-artifact              | v4.6.2  | `ea165f8d65b6e75b540449e92b4886f43607fa02` | https://github.com/actions/upload-artifact/commit/ea165f8d65b6e75b540449e92b4886f43607fa02              |
 | actions/download-artifact            | v4.1.9  | `cc203385981b70ca67e1cc392babf9cc229d5806` | https://github.com/actions/download-artifact/commit/cc203385981b70ca67e1cc392babf9cc229d5806            |
 | actions/setup-node                   | v4.3.0  | `cdca7365b2dadb8aad0a33bc7601856ffabcc48e` | https://github.com/actions/setup-node/commit/cdca7365b2dadb8aad0a33bc7601856ffabcc48e                   |
