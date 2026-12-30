@@ -281,6 +281,8 @@ You can customize the appearance of Mermaid diagrams and the full-screen preview
 
 > **Tip:** In addition to the maximize button, users can also click directly on a rendered Mermaid diagram to open the full-screen preview.
 
+> **Note:** The full-screen preview is mounted in `<body>`, so its styles and the CSS variables they use must not be scoped to an element inside your app.
+
 ### Example CSS for Mermaid
 
 ```css
