@@ -58,6 +58,9 @@ jobs:
         run: pnpm install
       - name: Build library
         run: pnpm build
+      # An import of the unpublished markdown-renderer turns Themes into any
+      - name: Check published types
+        run: "! grep -rn markdown-renderer dist --include='*.d.ts'"
       - name: Build example
         run: pnpm example:build
       - name: Run format + lint check

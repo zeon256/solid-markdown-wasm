@@ -45,6 +45,9 @@ jobs:
         run: pnpm install
       - name: Build library
         run: pnpm build
+      # An import of the unpublished markdown-renderer turns Themes into any
+      - name: Check published types
+        run: "! grep -rn markdown-renderer dist --include='*.d.ts'"
       - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
