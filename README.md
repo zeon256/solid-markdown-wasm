@@ -16,7 +16,7 @@
 ## Features
 
 - Compliant with [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/ "commonmark spec")
-- Math rendering support (using [Typst](https://github.com/typst/typst "typst github"))
+- Math rendering support in [Typst](https://github.com/typst/typst "typst github") syntax (without embedded `#` code)
 - Syntax highlighting using [syntect](https://github.com/trishume/syntect "syntect github")
 - Huge support for languages and themes
 - Support for iframes (e.g. YouTube embeds)

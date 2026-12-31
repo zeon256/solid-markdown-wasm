@@ -8,9 +8,9 @@ use std::sync::LazyLock;
 use comrak::html::{Context, write_opening_tag};
 use comrak::nodes::{Node, NodeMath};
 use typst::diag::{FileError, FileResult};
-use typst::foundations::{Bytes, Datetime};
+use typst::foundations::{Binding, Bytes, Datetime, Module, Scope};
 use typst::layout::PagedDocument;
-use typst::syntax::{FileId, Source};
+use typst::syntax::{FileId, Source, SyntaxKind, SyntaxNode, parse};
 use typst::text::{Font, FontBook};
 use typst::utils::LazyHash;
 use typst::{Library, LibraryExt, World};
@@ -96,21 +96,27 @@ fn sourcepos_attribute(
 fn render_math_to_svg(math: &str, display: bool) -> Result<String, TypstMathError> {
     // Typst sets math as a display equation when it is padded inside the dollars.
     let (size, padding) = if display { ("16pt", " ") } else { ("14pt", "") };
+    let equation = format!("${padding}{math}{padding}$");
+
+    if !is_plain_equation(&equation) {
+        return Err(TypstMathError::Code);
+    }
+
     let world = MathWorld {
         source: Source::detached(format!(
             r#"
 #set page(width: auto, height: auto, margin: 0pt)
 #set text(font: "New Computer Modern Math", size: {size})
 
-${padding}{math}{padding}$
+{equation}
 "#
         )),
     };
 
     let document = typst::compile::<PagedDocument>(&world)
         .output
-        .map_err(|_| TypstMathError)?;
-    let page = document.pages.first().ok_or(TypstMathError)?;
+        .map_err(|_| TypstMathError::Invalid)?;
+    let page = document.pages.first().ok_or(TypstMathError::Invalid)?;
 
     Ok(svg_frame(&page.frame)
         .replace("fill=\"#000000\"", "fill=\"currentColor\"")
@@ -118,12 +124,55 @@ ${padding}{math}{padding}$
         .replace("<svg", "<svg style=\"display: block; margin: 0 auto;\""))
 }
 
+/// Whether `source` is a single equation without embedded code. Typst code can loop
+/// forever and feed raw data to its file parsers, so formulas must not run any.
+fn is_plain_equation(source: &str) -> bool {
+    // `#` is the only way to enter code from math. Math functions also need it for
+    // plain values, as in `mat(delim: #none, ..)`.
+    fn has_code(node: &SyntaxNode) -> bool {
+        let children = node.children().as_slice();
+
+        children.iter().enumerate().any(|(index, child)| {
+            let is_code = child.kind() == SyntaxKind::Hash
+                && !children
+                    .get(index + 1)
+                    .is_some_and(|value| is_literal(value.kind()));
+
+            is_code || has_code(child)
+        })
+    }
+
+    fn is_literal(kind: SyntaxKind) -> bool {
+        matches!(
+            kind,
+            SyntaxKind::None
+                | SyntaxKind::Auto
+                | SyntaxKind::Bool
+                | SyntaxKind::Int
+                | SyntaxKind::Float
+                | SyntaxKind::Numeric
+                | SyntaxKind::Str
+        )
+    }
+
+    // A `$` inside the formula would end the equation and continue as markup.
+    let root = parse(source);
+    matches!(root.children().as_slice(), [node] if node.kind() == SyntaxKind::Equation)
+        && !has_code(&root)
+}
+
 #[derive(Debug)]
-struct TypstMathError;
+enum TypstMathError {
+    Code,
+    Invalid,
+}
 
 impl Display for TypstMathError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("TypstMathError")
+        f.write_str(match self {
+            Self::Code => "code is not allowed in math",
+            Self::Invalid => "TypstMathError",
+        })
     }
 }
 
@@ -135,7 +184,12 @@ static FONTS: LazyLock<Vec<Font>> = LazyLock::new(|| {
 static FONT_BOOK: LazyLock<LazyHash<FontBook>> =
     LazyLock::new(|| LazyHash::new(FontBook::from_fonts(FONTS.iter())));
 
-static LIBRARY: LazyLock<LazyHash<Library>> = LazyLock::new(|| LazyHash::new(Library::default()));
+static LIBRARY: LazyLock<LazyHash<Library>> = LazyLock::new(|| {
+    let mut library = Library::default();
+    // Math can name `std` without a `#`, and reach every Typst function through it.
+    library.std = Binding::detached(Module::new("std", Scope::new()));
+    LazyHash::new(library)
+});
 
 /// A Typst environment with a single source, one math font and no file access.
 struct MathWorld {
@@ -253,6 +307,51 @@ mod test {
             ),
         ] {
             assert_eq!(render(markdown), expected, "{markdown}");
+        }
+    }
+
+    #[test]
+    fn code_in_math_is_not_run() {
+        for math in [
+            "#text(fill: red)[x]",
+            "x #for i in range(2) {}",
+            "text(fill: #red, x)",
+            "x #1.to-bytes()",
+            "x #\"a\".len()",
+            "x #(1)",
+            "x # y",
+            "a $ #emph[b] $ c",
+            "a $ `b` $ c",
+        ] {
+            let html = render(&format!("```math\n{math}\n```"));
+
+            assert!(!html.contains("<svg"), "{math}: {html}");
+            assert!(
+                html.contains("title=\"Typst error: code is not allowed in math\""),
+                "{math}: {html}"
+            );
+        }
+
+        // Without a `#`, Typst itself rejects the name.
+        let html = render("```math\nstd.raw(\"x\")\n```");
+        assert!(!html.contains("<svg"), "{html}");
+        assert!(html.contains("math-error"), "{html}");
+    }
+
+    #[test]
+    fn math_without_code_still_renders() {
+        for math in [
+            "text(\"a # b\") \\# \\$",
+            "mat(1, 2; 3, 4) arrow.r cases(x &\"if\" y, z)",
+            "x // note #1\n+ y",
+            "op(\"lim\", limits: #true)_(x -> 0) x",
+            "mat(delim: #none, gap: #1em, 1, 2)",
+            "lr(size: #150%, [x])",
+            "bold(x) + cal(A) / sqrt(2)",
+        ] {
+            let html = render(&format!("```math\n{math}\n```"));
+
+            assert!(html.contains("<svg"), "{math}: {html}");
         }
     }
 

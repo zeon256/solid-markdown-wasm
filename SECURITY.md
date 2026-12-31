@@ -131,6 +131,7 @@ By default, `solid-markdown-wasm` sanitizes the following:
 | Unknown protocols                | Stripped from href/src attributes     |
 | `<script>` tags                  | Never rendered                        |
 | Event handlers (`onclick`, etc.) | Never rendered                        |
+| Typst code in math (`#...`)      | Never run, shown as an error          |
 
 To customize sanitization (not recommended), you would need to fork this repository and change the renderer in [`markdown-renderer`](./markdown-renderer/src/lib.rs).
 
