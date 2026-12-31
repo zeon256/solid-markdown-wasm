@@ -5,8 +5,9 @@ import { onSettled } from "solid-js";
 const CACHE_KEY = "mermaid-cache-v3";
 const MAX_CACHE_SIZE = 50;
 
-// Current version of our styling to invalidate cache when we change these variables
-const STYLE_VERSION = "v8";
+// Current version of our styling to invalidate cache when we change these variables.
+// Diagrams cached before v9 may contain scripts.
+const STYLE_VERSION = "v9";
 
 export type MermaidConfigFn = (theme: "dark" | "default") => MermaidConfig;
 
@@ -23,7 +24,8 @@ export const DEFAULT_MERMAID_CONFIG: MermaidConfigFn = (theme) => {
   return {
     startOnLoad: false,
     theme: "base" as const,
-    securityLevel: "loose" as const,
+    // Diagrams are as untrusted as the Markdown they come from.
+    securityLevel: "strict" as const,
     fontFamily: "arial",
     themeVariables: {
       // Core colors
@@ -204,10 +206,16 @@ export function useMermaidRenderer(
     } catch (error) {
       console.error("Mermaid render error:", error);
 
+      // The message can quote the diagram's source, so it has to be escaped.
+      const message = document.createElement("div");
+
+      message.textContent =
+        error instanceof Error ? error.message : "Unknown error";
+
       const errorSvg = `
         <div class="mermaid-error" style="color: red; padding: 1rem; border: 1px solid red;">
           <strong>Mermaid Error:</strong><br/>
-          ${error instanceof Error ? error.message : "Unknown error"}
+          ${message.innerHTML}
         </div>
       `;
 

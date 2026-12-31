@@ -6,8 +6,8 @@ We release security updates for the following versions:
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.x.x   | :white_check_mark: |
-| < 1.0   | :x:                |
+| 2.x.x   | :white_check_mark: |
+| < 2.0   | :x:                |
 
 ## Security Features
 
@@ -132,6 +132,9 @@ By default, `solid-markdown-wasm` sanitizes the following:
 | `<script>` tags                  | Never rendered                        |
 | Event handlers (`onclick`, etc.) | Never rendered                        |
 | Typst code in math (`#...`)      | Never run, shown as an error          |
+| Scripts in Mermaid diagrams      | Removed, also from links              |
+
+Mermaid diagrams are rendered with Mermaid's `securityLevel: "strict"`. A `mermaidConfig` that sets it to `"loose"` lets diagrams run scripts, so only do that if you trust everyone who writes the Markdown.
 
 To customize sanitization (not recommended), you would need to fork this repository and change the renderer in [`markdown-renderer`](./markdown-renderer/src/lib.rs).
 

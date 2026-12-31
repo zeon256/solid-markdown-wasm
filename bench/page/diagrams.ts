@@ -284,4 +284,27 @@ export const ATTACKS: Array<Attack> = [
     source: `sequenceDiagram
     Alice->>Bob: <img src=x onerror=attacked()>`,
   },
+  {
+    name: "markup in a state's classDef value",
+    source: `stateDiagram-v2
+    [*] --> Idle
+    classDef hot fill:#f9f"/><image href="x" onerror="attacked()"/><x a="
+    class Idle hot`,
+  },
+  {
+    name: "javascript: link",
+    source: `flowchart LR
+    A[Plan] --> B[Ship]
+    click A href "javascript:attacked()"`,
+  },
+  // The errors for these quote the source.
+  {
+    name: "HTML in an unknown type of diagram",
+    source: "<img src=x onerror=attacked()>",
+  },
+  {
+    name: "HTML in a syntax error",
+    source: `pie
+    "Dogs" : "<img src=x onerror=attacked()>"`,
+  },
 ];
