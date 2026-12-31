@@ -1,0 +1,287 @@
+// What a Mermaid engine has to get right to be usable here. Nothing in this file
+// is specific to mermaid.js, so a replacement is held to the same list.
+
+export interface Diagram {
+  name: string;
+  source: string;
+  /** Text that must be in the rendered diagram; a missing node loses its label. */
+  labels: Array<string>;
+}
+
+const range = (length: number) => Array.from({ length }, (_, i) => i);
+
+/** Every node of one layer connects to every node of the next. */
+const layeredFlowchart = (layers: number, width: number): Diagram => {
+  const edges = range(layers - 1).flatMap((layer) =>
+    range(width).flatMap((from) =>
+      range(width).map(
+        (to) =>
+          `  L${layer}N${from}[Task ${layer}.${from}] --> L${layer + 1}N${to}[Task ${layer + 1}.${to}]`,
+      ),
+    ),
+  );
+
+  return {
+    name: `flowchart, ${layers}x${width} dense layers`,
+    source: `flowchart LR\n${edges.join("\n")}`,
+    labels: range(layers).flatMap((layer) =>
+      range(width).map((node) => `Task ${layer}.${node}`),
+    ),
+  };
+};
+
+/** A chain whose nodes also link back to earlier ones. */
+const feedbackFlowchart = (nodes: number): Diagram => ({
+  name: `flowchart, ${nodes} nodes with back edges`,
+  source: [
+    "flowchart TD",
+    ...range(nodes - 1).map((i) => `  S${i}[Step ${i}] --> S${i + 1}`),
+    `  S${nodes - 1}[Step ${nodes - 1}]`,
+    ...range(nodes)
+      .filter((i) => i >= 5 && i % 3 === 0)
+      .map((i) => `  S${i} -->|retry ${i}| S${i - 5}`),
+  ].join("\n"),
+  labels: range(nodes).map((i) => `Step ${i}`),
+});
+
+export const DIAGRAMS: Array<Diagram> = [
+  {
+    name: "flowchart, small",
+    source: `graph TD
+    A[Start] --> B{Is it working?}
+    B -->|Yes| C[Great!]
+    B -->|No| D[Debug]
+    D --> B
+    C --> E[End]`,
+    labels: ["Start", "Is it working?", "Yes", "Great!", "No", "Debug", "End"],
+  },
+  {
+    name: "flowchart, apostrophe in a label",
+    source: `flowchart LR
+    A[don't stop] --> B[ok]
+    B --> C[end of line]`,
+    labels: ["don't stop", "ok", "end of line"],
+  },
+  {
+    name: "flowchart, chain with a labeled edge",
+    source: `flowchart LR
+    A[first] -- yes --> B[second] --> C[third]
+    C --> D[fourth] -->|no| E[fifth]`,
+    labels: ["first", "yes", "second", "third", "fourth", "no", "fifth"],
+  },
+  {
+    name: "flowchart, dashes in ids",
+    source: `flowchart LR
+    api-gateway[Gateway] --> user-service[Users]
+    user-service --> link[Link]`,
+    labels: ["Gateway", "Users", "Link"],
+  },
+  {
+    name: "flowchart, nested subgraphs and styles",
+    source: `flowchart TB
+    subgraph cloud [Cloud]
+      subgraph web [Frontend]
+        A([React app]) --> B[/API client/]
+      end
+      subgraph core [Backend]
+        C[[Server]] --> D[(Postgres)]
+      end
+    end
+    B -.-> C
+    C ==> E((Queue))
+    classDef hot fill:#f9f,stroke:#333
+    class C hot
+    style E fill:#bbf`,
+    labels: [
+      "Cloud",
+      "Frontend",
+      "Backend",
+      "React app",
+      "API client",
+      "Server",
+      "Postgres",
+      "Queue",
+    ],
+  },
+  {
+    name: "flowchart, wide characters",
+    source: `flowchart LR
+    A[日本語のラベル] --> B[Übergröße]
+    B --> C[emoji 🔥 label]`,
+    labels: ["日本語のラベル", "Übergröße", "emoji 🔥 label"],
+  },
+  layeredFlowchart(4, 5),
+  layeredFlowchart(5, 7),
+  feedbackFlowchart(40),
+  {
+    name: "sequence",
+    source: `sequenceDiagram
+    participant Client
+    participant Server
+    participant Database
+    Client->>Server: Request data
+    loop Every minute
+      Server->>Database: Query
+      Database-->>Server: Results
+    end
+    Note over Client,Server: Cached for a while
+    alt found
+      Server-->>Client: Response
+    else missing
+      Server-->>Client: Not here
+    end`,
+    labels: [
+      "Client",
+      "Server",
+      "Database",
+      "Request data",
+      "Every minute",
+      "Query",
+      "Results",
+      "Cached for a while",
+      "found",
+      "Response",
+      "missing",
+      "Not here",
+    ],
+  },
+  {
+    name: "class",
+    source: `classDiagram
+    class Animal {
+      +String name
+      +eat() void
+    }
+    class Duck {
+      +swim() void
+    }
+    Animal <|-- Duck : extends
+    Animal "1" --> "many" Leg : has`,
+    labels: ["Animal", "eat()", "Duck", "swim()", "extends", "Leg", "many"],
+  },
+  {
+    name: "state",
+    source: `stateDiagram-v2
+    [*] --> Idle
+    Idle --> Running : start
+    state Running {
+      [*] --> Warmup
+      Warmup --> Steady : ready
+    }
+    Running --> [*] : stop`,
+    labels: ["Idle", "Running", "start", "Warmup", "Steady", "ready", "stop"],
+  },
+  {
+    name: "entity relationship",
+    source: `erDiagram
+    CUSTOMER ||--o{ INVOICE : places
+    INVOICE ||--|{ LINE : contains
+    CUSTOMER {
+      string name
+      string email
+    }`,
+    labels: ["CUSTOMER", "INVOICE", "LINE", "places", "contains", "email"],
+  },
+  {
+    name: "gantt",
+    source: `gantt
+    title Project Timeline
+    dateFormat YYYY-MM-DD
+    section Planning
+    Requirements :a1, 2024-01-01, 7d
+    Design       :a2, after a1, 5d
+    section Development
+    Backend      :b1, after a2, 14d
+    Frontend     :b2, 2024-01-20, 14d`,
+    labels: [
+      "Project Timeline",
+      "Planning",
+      "Requirements",
+      "Design",
+      "Development",
+      "Backend",
+      "Frontend",
+    ],
+  },
+  {
+    name: "pie",
+    source: `pie title Pets
+    "Dogs" : 386
+    "Cats" : 85
+    "Rats" : 15`,
+    labels: ["Pets", "Dogs", "Cats", "Rats"],
+  },
+  {
+    name: "git graph",
+    source: `gitGraph
+    commit id: "init"
+    branch develop
+    commit id: "feature"
+    checkout main
+    merge develop tag: "v1.0"`,
+    labels: ["init", "develop", "feature", "main", "v1.0"],
+  },
+  {
+    name: "mindmap",
+    source: `mindmap
+  root((Project))
+    Goals
+      Speed
+      Size
+    Risks
+      Fidelity`,
+    labels: ["Project", "Goals", "Speed", "Size", "Risks", "Fidelity"],
+  },
+  {
+    name: "timeline",
+    source: `timeline
+    title Releases
+    2024 : First release
+    2025 : Second release : Rewrite`,
+    labels: ["Releases", "2024", "First release", "Second release", "Rewrite"],
+  },
+  {
+    name: "journey",
+    source: `journey
+    title My day
+    section Work
+      Make tea: 5: Me
+      Do work: 1: Me, Cat`,
+    labels: ["My day", "Work", "Make tea", "Do work", "Cat"],
+  },
+];
+
+export interface Attack {
+  name: string;
+  source: string;
+}
+
+/**
+ * Diagrams that try to run a script once their SVG is in the page. An engine
+ * passes by neutralizing them or by refusing to render them.
+ */
+export const ATTACKS: Array<Attack> = [
+  {
+    name: "HTML in a label",
+    source: `flowchart LR
+    A["<img src=x onerror=attacked()>"] --> B`,
+  },
+  {
+    name: "markup in a style value",
+    source: `flowchart LR
+    A[Plan] --> B[Ship]
+    style A fill:#f9f"/><image href="x" onerror="attacked()"/><x a="`,
+  },
+  {
+    name: "markup in a classDef value",
+    source: `flowchart LR
+    A[Plan] --> B[Ship]
+    classDef hot fill:#f9f"/><image href="x" onerror="attacked()"/><x a="
+    class A hot`,
+  },
+  {
+    name: "HTML in a sequence message",
+    source: `sequenceDiagram
+    Alice->>Bob: <img src=x onerror=attacked()>`,
+  },
+];

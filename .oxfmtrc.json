@@ -5,6 +5,7 @@
     "markdown-renderer/**",
     "dist/**",
     "**/dist/**",
+    "bench/baseline.json",
     "CHANGELOG.md",
     "example/src/assets/**"
   ]

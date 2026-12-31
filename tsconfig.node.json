@@ -22,5 +22,11 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "oxlint.config.ts", "verify-actions.ts"]
+  "include": [
+    "vite.config.ts",
+    "oxlint.config.ts",
+    "verify-actions.ts",
+    "bench/*.ts",
+    "bench/page/api.ts"
+  ]
 }
