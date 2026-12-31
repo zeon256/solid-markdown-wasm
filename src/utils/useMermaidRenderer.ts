@@ -1,4 +1,3 @@
-import mermaid from "mermaid";
 import type { MermaidConfig } from "mermaid";
 import { onSettled } from "solid-js";
 
@@ -172,9 +171,6 @@ export function useMermaidRenderer(
   ): Promise<string> => {
     const theme = getSystemTheme();
 
-    // Always re-init to ensure theme is correct before rendering
-    mermaid.initialize(currentConfigFn(theme));
-
     // Include config source in hash to invalidate cache when styling changes
     const configHash = simpleHash(currentConfigFn.toString());
     const hash = simpleHash(`${code}_${theme}_${STYLE_VERSION}_${configHash}`);
@@ -187,6 +183,12 @@ export function useMermaidRenderer(
     }
 
     try {
+      // Large, so only pages that render a diagram load it
+      const { default: mermaid } = await import("mermaid");
+
+      // Always re-init to ensure theme is correct before rendering
+      mermaid.initialize(currentConfigFn(theme));
+
       // Create a unique ID for this render
       const id = `mermaid-${hash}`;
       const { svg } = await mermaid.render(id, code);
