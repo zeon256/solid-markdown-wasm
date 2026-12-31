@@ -6,89 +6,89 @@
       "brotli": 7232244
     },
     "startupJs": {
-      "raw": 645731,
-      "gzip": 161030,
-      "brotli": 140049
+      "raw": 883625,
+      "gzip": 198031,
+      "brotli": 170046
     },
     "lazyJs": {
-      "raw": 2795654,
-      "gzip": 693160,
-      "brotli": 584191
+      "raw": 3539101,
+      "gzip": 860720,
+      "brotli": 719868
     }
   },
   "latency": {
     "machine": "AMD Ryzen 7 5800X3D 8-Core Processor, Chrome/149.0.7827.114",
-    "load": 344,
+    "load": 356.3,
     "documents": {
       "mixed 10 KB": {
         "kb": 10,
-        "open": 234.8,
+        "open": 248.3,
         "typing": {
-          "p50": 22.5,
-          "p95": 25.4
+          "p50": 23.5,
+          "p95": 27.3
         },
-        "wasm": 9.3
+        "wasm": 9.2
       },
       "mixed 50 KB": {
         "kb": 50,
-        "open": 426.4,
+        "open": 419.7,
         "typing": {
-          "p50": 106.9,
-          "p95": 114.6
+          "p50": 103.7,
+          "p95": 118.5
         },
-        "wasm": 44.2
+        "wasm": 42.9
       },
       "mixed 100 KB": {
         "kb": 100,
-        "open": 650.6,
+        "open": 679.4,
         "typing": {
-          "p50": 208.5,
-          "p95": 226
+          "p50": 212.6,
+          "p95": 234.6
         },
-        "wasm": 87.3
+        "wasm": 86.4
       },
       "mixed 250 KB": {
         "kb": 250,
-        "open": 1333.1,
+        "open": 1389.3,
         "typing": {
-          "p50": 518.6,
-          "p95": 582.3
+          "p50": 516.6,
+          "p95": 582.8
         },
-        "wasm": 216.7
+        "wasm": 210.8
       },
       "prose 100 KB": {
         "kb": 100,
-        "open": 140.4,
+        "open": 155,
         "typing": {
-          "p50": 67.4,
-          "p95": 73.2
+          "p50": 68.6,
+          "p95": 73.9
         },
-        "wasm": 21.5
+        "wasm": 21.4
       },
       "code 100 KB": {
         "kb": 100,
-        "open": 618.7,
+        "open": 623.9,
         "typing": {
-          "p50": 151.3,
-          "p95": 157.7
+          "p50": 149.1,
+          "p95": 165.8
         },
-        "wasm": 52.8
+        "wasm": 54.6
       },
       "math 100 KB": {
         "kb": 100,
-        "open": 969.1,
+        "open": 967,
         "typing": {
-          "p50": 667.1,
-          "p95": 735.7
+          "p50": 689.7,
+          "p95": 791.9
         },
-        "wasm": 342.2
+        "wasm": 357.2
       },
       "diagrams 10 KB": {
         "kb": 10,
-        "open": 421.9,
+        "open": 684.4,
         "typing": {
-          "p50": 50,
-          "p95": 58.1
+          "p50": 71.9,
+          "p95": 80.7
         },
         "wasm": 2.3
       }
@@ -97,25 +97,25 @@
   "mermaid": {
     "machine": "AMD Ryzen 7 5800X3D 8-Core Processor, Chrome/149.0.7827.114",
     "diagrams": {
-      "flowchart, small": 16.4,
-      "flowchart, apostrophe in a label": 9.6,
-      "flowchart, chain with a labeled edge": 14.9,
-      "flowchart, dashes in ids": 9.7,
-      "flowchart, nested subgraphs and styles": 25,
-      "flowchart, wide characters": 10,
-      "flowchart, 4x5 dense layers": 98.2,
-      "flowchart, 5x7 dense layers": 225,
-      "flowchart, 40 nodes with back edges": 91.5,
-      "sequence": 9.1,
-      "class": 18.1,
-      "state": 27.9,
-      "entity relationship": 14,
-      "gantt": 6.8,
-      "pie": 3.6,
-      "git graph": 4.5,
-      "mindmap": 16.8,
-      "timeline": 5.7,
-      "journey": 5.1
+      "flowchart, small": 24.6,
+      "flowchart, apostrophe in a label": 15.9,
+      "flowchart, chain with a labeled edge": 22.7,
+      "flowchart, dashes in ids": 16.1,
+      "flowchart, nested subgraphs and styles": 35.3,
+      "flowchart, wide characters": 17.7,
+      "flowchart, 4x5 dense layers": 150.8,
+      "flowchart, 5x7 dense layers": 362.9,
+      "flowchart, 40 nodes with back edges": 135.8,
+      "sequence": 16.9,
+      "class": 30.9,
+      "state": 33.9,
+      "entity relationship": 19.9,
+      "gantt": 8.4,
+      "pie": 4.8,
+      "git graph": 9.9,
+      "mindmap": 27.5,
+      "timeline": 8,
+      "journey": 7.6
     },
     "problems": {},
     "attacks": []

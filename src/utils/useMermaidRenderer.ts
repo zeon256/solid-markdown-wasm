@@ -5,9 +5,9 @@ import { onSettled } from "solid-js";
 const CACHE_KEY = "mermaid-cache-v3";
 const MAX_CACHE_SIZE = 50;
 
-// Current version of our styling to invalidate cache when we change these variables.
-// Diagrams cached before v9 may contain scripts.
-const STYLE_VERSION = "v9";
+// Current version of our styling to invalidate cache when we change these variables
+// or update Mermaid. Diagrams cached before v9 may contain scripts.
+const STYLE_VERSION = "v10";
 
 export type MermaidConfigFn = (theme: "dark" | "default") => MermaidConfig;
 
