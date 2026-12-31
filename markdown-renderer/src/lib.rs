@@ -4,10 +4,12 @@ use syntect::{dumps::from_binary, highlighting::ThemeSet, parsing::SyntaxSet};
 use wasm_bindgen::prelude::*;
 
 use crate::formatter::Formatter;
+use crate::mermaid::{MermaidOptions, MermaidRenderer};
 use crate::syntect_plugin::{SyntectAdapterCached, SyntectAdapterCachedBuilder};
 
 mod formatter;
 mod math;
+mod mermaid;
 mod syntect_plugin;
 
 #[wasm_bindgen]
@@ -487,8 +489,13 @@ static SANITIZER: LazyLock<ammonia::Builder<'static>> = LazyLock::new(|| {
 });
 
 #[cfg(feature = "sanitize")]
-fn sanitize_html(html: &str) -> String {
-    SANITIZER.clean(html).to_string()
+fn sanitize_html(html: String) -> String {
+    SANITIZER.clean(&html).to_string()
+}
+
+#[cfg(not(feature = "sanitize"))]
+fn sanitize_html(html: String) -> String {
+    html
 }
 
 fn markdown_to_html(markdown: &str, plugins: &Plugins<'_>) -> String {
@@ -504,19 +511,48 @@ fn markdown_to_html(markdown: &str, plugins: &Plugins<'_>) -> String {
     html
 }
 
+/// Render Markdown to HTML. Mermaid diagrams are shown as code.
 #[wasm_bindgen]
 pub fn render_md(markdown: &str, theme: Themes) -> String {
-    let html = markdown_to_html(markdown, &PLUGINS[theme.to_str()]);
+    sanitize_html(markdown_to_html(markdown, &PLUGINS[theme.to_str()]))
+}
 
-    #[cfg(feature = "sanitize")]
-    {
-        sanitize_html(&html)
-    }
+/// Render Markdown to HTML with its Mermaid diagrams drawn.
+///
+/// `mermaid_config` is a Mermaid configuration as JSON. Diagrams that adapt to the
+/// space they have, such as Gantt charts, are laid out for `width` pixels.
+#[wasm_bindgen]
+pub fn render_md_with_diagrams(
+    markdown: &str,
+    theme: Themes,
+    mermaid_config: &str,
+    width: f64,
+) -> String {
+    let theme = theme.to_str();
 
-    #[cfg(not(feature = "sanitize"))]
-    {
-        html
-    }
+    let options = MermaidOptions {
+        config: mermaid_config,
+        width,
+    };
+
+    let mermaid = MermaidRenderer::new(options, &ADAPTERS[theme]);
+    let mut plugins = PLUGINS[theme].clone();
+    plugins
+        .render
+        .codefence_renderers
+        .insert("mermaid".into(), &mermaid);
+
+    let html = sanitize_html(markdown_to_html(markdown, &plugins));
+    drop(plugins);
+
+    mermaid.insert_diagrams(html)
+}
+
+/// Draw a single Mermaid diagram. See `render_md_with_diagrams` for the options.
+#[wasm_bindgen]
+pub fn render_mermaid(source: &str, config: &str, width: f64) -> Result<String, JsError> {
+    mermaid::render_cached(source, MermaidOptions { config, width })
+        .map_err(|error| JsError::new(&error))
 }
 
 #[cfg(test)]
@@ -934,5 +970,64 @@ mod test {
             normalize_svg_ids(expected_md2),
             normalize_svg_ids(&render_md(md2, Themes::OneHalfDark))
         );
+    }
+
+    const FLOWCHART: &str = "```mermaid\nflowchart LR\nA[Plan] --> B[Ship]\n```\n";
+
+    fn render_with_diagrams(markdown: &str) -> String {
+        render_md_with_diagrams(markdown, Themes::OneHalfDark, "{}", 800.0)
+    }
+
+    #[test]
+    fn test_mermaid_diagrams_replace_their_code() {
+        let result = render_with_diagrams(&format!("before\n\n{FLOWCHART}\nafter\n"));
+
+        assert!(result.contains("<marker"), "arrowheads are kept: {result}");
+        assert!(result.contains("Plan"), "labels are drawn: {result}");
+        assert!(result.contains("data-sourcepos=\"3:1-6:3\""), "{result}");
+        assert!(!result.contains("language-mermaid"), "{result}");
+        assert!(!result.contains("mermaid-diagram-"), "{result}");
+        assert_eq!(
+            result.matches("<div").count(),
+            result.matches("</div>").count()
+        );
+        assert!(result.trim_end().ends_with("after</p>"), "{result}");
+    }
+
+    #[test]
+    fn test_mermaid_labels_can_contain_html() {
+        for kind in [
+            "flowchart LR\nA[\"<b>bold</b>\"] --> B",
+            "stateDiagram-v2\n[*] --> A\nA: <b>bold</b>",
+        ] {
+            let result = render_with_diagrams(&format!("```mermaid\n{kind}\n```\n"));
+
+            assert!(result.contains("<b>bold</b>"), "{result}");
+        }
+    }
+
+    #[test]
+    fn test_broken_mermaid_diagrams_show_an_escaped_error() {
+        let result =
+            render_with_diagrams("```mermaid\n<img src=x onerror=alert(1)>\n```\n");
+
+        assert!(result.contains("mermaid-error"), "{result}");
+        assert!(!result.contains("<img"), "{result}");
+    }
+
+    #[test]
+    #[cfg(feature = "sanitize")]
+    fn test_mermaid_placeholders_in_a_document_are_harmless() {
+        let forged = "<div class=\"mermaid-diagram-0\"></div>";
+        let outside = "<div class=\"mermaid-diagram-9\"></div>";
+        let attribute = "<div class='<div class=\"mermaid-diagram-0\"></div>'></div>";
+
+        let result = render_with_diagrams(&format!(
+            "{attribute}\n\n{forged}\n\n{outside}\n\n{FLOWCHART}"
+        ));
+
+        assert_eq!(result.matches("<svg").count(), 1, "{result}");
+        assert!(result.contains("&quot;mermaid-diagram-0&quot;"), "{result}");
+        assert!(result.contains(outside), "{result}");
     }
 }

@@ -14,6 +14,17 @@ typst-svg = "0.14.2"
 syntect = { version = "5.0.0", default-features = false, features = ["default-fancy"]}
 mini-moka = { version = "0.10.3", optional = true }
 ammonia = { version = "4.1.12", optional = true }
+# Diagrams with HTML in their labels or links to the same node need parity-svg.
+merman = { version = "0.14.0", features = ["parity-svg"] }
+serde_json = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+  "OffscreenCanvas",
+  "OffscreenCanvasRenderingContext2d",
+  "TextMetrics",
+] }
 
 [features]
 default = ["mini-moka"]
@@ -37,3 +48,82 @@ harness = false
 
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = ["-Oz", "--enable-simd", "--enable-bulk-memory", "--enable-mutable-globals"]
+
+# Diagrams are fast enough that merman is built for size: 0.8 MB less to download.
+[profile.release.package.merman]
+opt-level = "z"
+
+[profile.release.package.merman-analysis]
+opt-level = "z"
+
+[profile.release.package.merman-ascii]
+opt-level = "z"
+
+[profile.release.package.merman-ascii-core]
+opt-level = "z"
+
+[profile.release.package.merman-ascii-graph]
+opt-level = "z"
+
+[profile.release.package.merman-ascii-sequence]
+opt-level = "z"
+
+[profile.release.package.merman-ascii-structured]
+opt-level = "z"
+
+[profile.release.package.merman-core]
+opt-level = "z"
+
+[profile.release.package.merman-core-flow]
+opt-level = "z"
+
+[profile.release.package.merman-core-graph]
+opt-level = "z"
+
+[profile.release.package.merman-core-preprocess]
+opt-level = "z"
+
+[profile.release.package.merman-core-sequence]
+opt-level = "z"
+
+[profile.release.package.merman-core-structured]
+opt-level = "z"
+
+[profile.release.package.merman-editor-core]
+opt-level = "z"
+
+[profile.release.package.merman-layout-shoal]
+opt-level = "z"
+
+[profile.release.package.merman-markup]
+opt-level = "z"
+
+[profile.release.package.merman-model]
+opt-level = "z"
+
+[profile.release.package.merman-render]
+opt-level = "z"
+
+[profile.release.package.merman-render-charts]
+opt-level = "z"
+
+[profile.release.package.merman-render-core]
+opt-level = "z"
+
+[profile.release.package.merman-render-flow]
+opt-level = "z"
+
+[profile.release.package.merman-render-graph]
+opt-level = "z"
+
+[profile.release.package.merman-render-sequence]
+opt-level = "z"
+
+[profile.release.package.merman-render-structured]
+opt-level = "z"
+
+[profile.release.package.merman-theme-contract]
+opt-level = "z"
+
+[profile.release.package.merman-unicode-linebreak]
+opt-level = "z"

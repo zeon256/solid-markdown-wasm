@@ -1,96 +1,96 @@
 {
   "size": {
     "wasm": {
-      "raw": 21832493,
-      "gzip": 9594371,
-      "brotli": 7232244
+      "raw": 37362538,
+      "gzip": 15778226,
+      "brotli": 11726033
     },
     "startupJs": {
-      "raw": 27798,
-      "gzip": 9354,
-      "brotli": 8196
+      "raw": 32543,
+      "gzip": 10311,
+      "brotli": 9052
     },
     "lazyJs": {
-      "raw": 4379695,
-      "gzip": 1034675,
-      "brotli": 862069
+      "raw": 0,
+      "gzip": 0,
+      "brotli": 0
     }
   },
   "latency": {
     "machine": "AMD Ryzen 7 5800X3D 8-Core Processor, Chrome/149.0.7827.114",
-    "load": 343.3,
+    "load": 586.6,
     "documents": {
       "mixed 10 KB": {
         "kb": 10,
-        "open": 238.9,
+        "open": 238.8,
         "typing": {
-          "p50": 23.9,
-          "p95": 25.1
+          "p50": 24.3,
+          "p95": 26.5
         },
         "wasm": 9.1
       },
       "mixed 50 KB": {
         "kb": 50,
-        "open": 425.4,
+        "open": 427.2,
         "typing": {
-          "p50": 113.1,
-          "p95": 129.8
+          "p50": 111,
+          "p95": 128.7
         },
-        "wasm": 45.1
+        "wasm": 44.7
       },
       "mixed 100 KB": {
         "kb": 100,
-        "open": 637.2,
+        "open": 644,
         "typing": {
-          "p50": 208.5,
-          "p95": 228
+          "p50": 209.5,
+          "p95": 230.2
         },
-        "wasm": 87.4
+        "wasm": 85.5
       },
       "mixed 250 KB": {
         "kb": 250,
-        "open": 1289.1,
+        "open": 1326.3,
         "typing": {
-          "p50": 506.1,
-          "p95": 573
+          "p50": 534.4,
+          "p95": 581.4
         },
-        "wasm": 213
+        "wasm": 213.4
       },
       "prose 100 KB": {
         "kb": 100,
-        "open": 144.1,
+        "open": 144.3,
         "typing": {
-          "p50": 71.8,
-          "p95": 79.5
+          "p50": 73.5,
+          "p95": 88.5
         },
-        "wasm": 20.9
+        "wasm": 20.6
       },
       "code 100 KB": {
         "kb": 100,
-        "open": 601.2,
+        "open": 621.6,
         "typing": {
-          "p50": 147.2,
-          "p95": 156.1
+          "p50": 151.4,
+          "p95": 164.7
         },
-        "wasm": 54.3
+        "wasm": 52.8
       },
       "math 100 KB": {
         "kb": 100,
-        "open": 924.7,
+        "open": 933.4,
         "typing": {
-          "p50": 677.2,
-          "p95": 761.5
+          "p50": 686.5,
+          "p95": 767.6
         },
-        "wasm": 338.7
+        "wasm": 338.8
       },
       "diagrams 10 KB": {
         "kb": 10,
-        "open": 721,
+        "open": 387.6,
         "typing": {
-          "p50": 57.7,
-          "p95": 64.7
+          "p50": 21.3,
+          "p95": 26.4
         },
-        "wasm": 2.3
+        "wasm": 3.9
       }
     }
   },
@@ -98,132 +98,132 @@
     "machine": "AMD Ryzen 7 5800X3D 8-Core Processor, Chrome/149.0.7827.114",
     "diagrams": {
       "flowchart, small": {
-        "first": 213.6,
-        "again": 25.5
+        "first": 174.8,
+        "again": 2.7
       },
       "flowchart, apostrophe in a label": {
-        "first": 194.9,
-        "again": 18.5
+        "first": 150.5,
+        "again": 2
       },
       "flowchart, chain with a labeled edge": {
-        "first": 202.3,
-        "again": 24
+        "first": 169.6,
+        "again": 2.8
       },
       "flowchart, dashes in ids": {
-        "first": 194.1,
-        "again": 18.4
+        "first": 151,
+        "again": 2.2
       },
       "flowchart, nested subgraphs and styles": {
-        "first": 215.9,
-        "again": 34.4
+        "first": 181,
+        "again": 3.9
       },
       "flowchart, wide characters": {
-        "first": 212.6,
-        "again": 18.5
+        "first": 168.6,
+        "again": 2.2
       },
       "flowchart, HTML in labels": {
-        "first": 207.3,
-        "again": 18.4
+        "first": 177.5,
+        "again": 4.5
       },
       "flowchart, links to itself and back": {
-        "first": 216.4,
-        "again": 34
+        "first": 183.2,
+        "again": 5.7
       },
       "flowchart, 4x5 dense layers": {
-        "first": 350.7,
-        "again": 151.2
+        "first": 188.4,
+        "again": 12.7
       },
       "flowchart, 5x7 dense layers": {
-        "first": 560.1,
-        "again": 358.1
+        "first": 212.9,
+        "again": 17.9
       },
       "flowchart, 40 nodes with back edges": {
-        "first": 335.3,
-        "again": 140.1
+        "first": 175.7,
+        "again": 13.5
       },
       "sequence": {
-        "first": 151.9,
-        "again": 18.1
+        "first": 141.9,
+        "again": 3.5
       },
       "class": {
-        "first": 201.7,
-        "again": 31.8
+        "first": 114,
+        "again": 3
       },
       "state": {
-        "first": 205.8,
-        "again": 33.8
+        "first": 163.8,
+        "again": 3.2
       },
       "entity relationship": {
-        "first": 186.5,
-        "again": 22
+        "first": 157.9,
+        "again": 2.8
       },
       "gantt": {
-        "first": 135.1,
-        "again": 9.2
+        "first": 135.5,
+        "again": 2.9
       },
       "pie": {
-        "first": 206.1,
-        "again": 5.9
+        "first": 133.6,
+        "again": 2.1
       },
       "git graph": {
-        "first": 228.7,
-        "again": 11.4
+        "first": 133.8,
+        "again": 2.2
       },
       "mindmap": {
-        "first": 226.8,
-        "again": 28.3
+        "first": 130.3,
+        "again": 2.9
       },
       "timeline": {
-        "first": 128.9,
-        "again": 8.7
+        "first": 135.7,
+        "again": 2.4
       },
       "journey": {
-        "first": 133.2,
-        "again": 7.8
+        "first": 138.5,
+        "again": 2.7
       },
       "block": {
-        "first": 143.6,
-        "again": 18.6
+        "first": 140.4,
+        "again": 2.4
       },
       "C4": {
-        "first": 150.2,
-        "again": 11.2
+        "first": 163.5,
+        "again": 3.4
       },
       "XY chart": {
-        "first": 136.3,
-        "again": 10.3
+        "first": 138,
+        "again": 3.2
       },
       "quadrant chart": {
-        "first": 127.4,
-        "again": 7.5
+        "first": 134.8,
+        "again": 2.5
       },
       "radar": {
-        "first": 215.2,
-        "again": 6.2
+        "first": 135.9,
+        "again": 3
       },
       "treemap": {
-        "first": 234.7,
-        "again": 8.5
+        "first": 134.1,
+        "again": 2.8
       },
       "sankey": {
-        "first": 125,
-        "again": 6.8
+        "first": 135.3,
+        "again": 2.1
       },
       "packet": {
-        "first": 207.4,
-        "again": 5
+        "first": 131.8,
+        "again": 2
       },
       "kanban": {
-        "first": 144.4,
-        "again": 16.3
+        "first": 132.4,
+        "again": 2
       },
       "requirement": {
-        "first": 185,
-        "again": 19.2
+        "first": 156.7,
+        "again": 3.5
       },
       "architecture": {
-        "first": 292.4,
-        "again": 20.2
+        "first": 101.8,
+        "again": 2.7
       }
     },
     "problems": {},

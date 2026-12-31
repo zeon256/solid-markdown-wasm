@@ -258,19 +258,14 @@ The default styles use CSS variables that you can override:
 
 ## Mermaid Diagrams
 
-`solid-markdown-wasm` has built-in support for rendering [Mermaid](https://mermaid.js.org/) diagrams. By default, diagrams are lazy-loaded and require a user click to render, but this can be configured.
+`solid-markdown-wasm` has built-in support for rendering [Mermaid](https://mermaid.js.org/) diagrams. They are drawn in WebAssembly by [merman](https://github.com/Latias94/merman), which follows the syntax of Mermaid 13 but arranges some diagrams differently. By default, diagrams are shown as code until the user clicks to render them, but this can be configured.
 
 ### Props
 
-| Prop                     | Type      | Description                                        | Default |
-| ------------------------ | --------- | -------------------------------------------------- | ------- |
-| `immediateRenderMermaid` | `boolean` | If true, diagrams render immediately on page load. | `false` |
-
-Mermaid itself is bundled. If you pass `mermaidConfig` from TypeScript, also install `mermaid` as a dev dependency so the config is type-checked:
-
-```bash
-npm install -D mermaid@11
-```
+| Prop                     | Type                                     | Description                                                                                                                                       | Default                  |
+| ------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `immediateRenderMermaid` | `boolean`                                | If true, diagrams are drawn together with the Markdown.                                                                                           | `false`                  |
+| `mermaidConfig`          | `(theme: "dark" \| "default") => object` | Returns a [Mermaid configuration](https://mermaid.js.org/config/schema-docs/config.html). It is passed on as JSON, so it can't contain functions. | `DEFAULT_MERMAID_CONFIG` |
 
 ### Customizing Mermaid Styles
 
@@ -333,7 +328,7 @@ For a list of available themes and languages, please refer to [THEMES_AND_LANGS.
 
 ## Internals
 
-Internally, the renderer is implemented using [comrak](https://github.com/kivikakk/comrak "comrak github"), with math rendered to SVG by [Typst](https://github.com/typst/typst "typst github"), and then compiled down to webassembly using [wasm-pack](https://github.com/rustwasm/wasm-pack "wasm-pack github")
+Internally, the renderer is implemented using [comrak](https://github.com/kivikakk/comrak "comrak github"), with math rendered to SVG by [Typst](https://github.com/typst/typst "typst github") and diagrams by [merman](https://github.com/Latias94/merman "merman github"), and then compiled down to webassembly using [wasm-pack](https://github.com/rustwasm/wasm-pack "wasm-pack github")
 which is [called](./vite.config.ts) by [vite](https://vite.dev/ "vite website").
 
 ## Security

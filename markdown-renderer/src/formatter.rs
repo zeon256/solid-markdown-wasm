@@ -20,9 +20,13 @@ create_formatter!(Formatter, {
         if language != Some("math") {
             let children = format_node_default(context, node, entering)?;
 
+            let plugins = &context.plugins.render;
+            let has_renderer =
+                language.is_some_and(|name| plugins.codefence_renderers.contains_key(name));
+
             // The highlighter opens a wrapper before `<pre>`, but comrak gives it no
             // hook to close it.
-            if entering && context.plugins.render.codefence_syntax_highlighter.is_some() {
+            if entering && !has_renderer && plugins.codefence_syntax_highlighter.is_some() {
                 context.write_str("</div>\n")?;
             }
 
