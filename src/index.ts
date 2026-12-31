@@ -1,14 +1,14 @@
-export { MarkdownRenderer } from "./components/MarkdownRenderer";
+export { MarkdownRenderer } from "./components/MarkdownRenderer.js";
 
 export type {
   MarkdownRendererProps,
   MarkdownScrollSync,
-} from "./components/MarkdownRenderer";
+} from "./components/MarkdownRenderer.js";
 
 export {
   useMermaidRenderer,
   DEFAULT_MERMAID_CONFIG,
   type MermaidConfigFn,
-} from "./utils/useMermaidRenderer";
+} from "./utils/useMermaidRenderer.js";
 
 export type { Themes } from "markdown-renderer";

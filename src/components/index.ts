@@ -3,4 +3,4 @@ export {
   type MarkdownRendererProps,
   type MarkdownScrollSync,
   type Themes,
-} from "./MarkdownRenderer";
+} from "./MarkdownRenderer.js";
