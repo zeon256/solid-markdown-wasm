@@ -16,7 +16,7 @@
 ## Features
 
 - Compliant with [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/ "commonmark spec")
-- Math rendering support (using a forked version of [comrak](https://github.com/DoublePrecision/comrak "comrak fork"))
+- Math rendering support (using [Typst](https://github.com/typst/typst "typst github"))
 - Syntax highlighting using [syntect](https://github.com/trishume/syntect "syntect github")
 - Huge support for languages and themes
 - Support for iframes (e.g. YouTube embeds)
@@ -327,8 +327,8 @@ For a list of available themes and languages, please refer to [THEMES_AND_LANGS.
 
 ## Internals
 
-Internally, the renderer is implemented using a [forked version of comrak](https://github.com/DoublePrecision/comrak "comrak fork") (with added math rendering support) and then compiled down to webassembly using [wasm-pack](https://github.com/rustwasm/wasm-pack "wasm-pack github")
-which is [called](./vite.config.ts) by [vite](https://vite.dev/ "vite website"). The fork extends the original [comrak](https://github.com/kivikakk/comrak "comrak github") library to include mathematical expression rendering capabilities.
+Internally, the renderer is implemented using [comrak](https://github.com/kivikakk/comrak "comrak github"), with math rendered to SVG by [Typst](https://github.com/typst/typst "typst github"), and then compiled down to webassembly using [wasm-pack](https://github.com/rustwasm/wasm-pack "wasm-pack github")
+which is [called](./vite.config.ts) by [vite](https://vite.dev/ "vite website").
 
 ## Security
 
@@ -346,7 +346,7 @@ which is [called](./vite.config.ts) by [vite](https://vite.dev/ "vite website").
 - **No unsafe options**: We don't expose comrak's "unsafe" rendering options
 
 > [!IMPORTANT]
-> This library does not expose or utilize any "unsafe" options provided by comrak. Therefore, you can be assured that the rendered output will have potentially harmful HTML and links removed by the underlying comrak library
+> comrak's "unsafe" option is enabled internally so that raw HTML such as iframes can be rendered. Potentially harmful HTML and links are then removed from the output by [ammonia](https://github.com/rust-ammonia/ammonia)
 
 ### Reporting Security Vulnerabilities:
 

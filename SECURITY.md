@@ -132,7 +132,7 @@ By default, `solid-markdown-wasm` sanitizes the following:
 | `<script>` tags                  | Never rendered                        |
 | Event handlers (`onclick`, etc.) | Never rendered                        |
 
-To customize sanitization (not recommended), you would need to fork the underlying [comrak](https://github.com/DoublePrecision/comrak) library.
+To customize sanitization (not recommended), you would need to fork this repository and change the renderer in [`markdown-renderer`](./markdown-renderer/src/lib.rs).
 
 ## Security Audit Log
 
