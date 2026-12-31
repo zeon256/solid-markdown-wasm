@@ -82,13 +82,80 @@ const mountMermaid = () => {
   return { renderMermaid, stage };
 };
 
+/** Pixels a label may stick out by, as glyphs are not exactly their advance. */
+const LABEL_TOLERANCE = 2;
+
+/** The first label that is wider than what it is in, if there is one. */
+const findCutOffLabel = (svg: SVGSVGElement): string | null => {
+  const image = svg.getBoundingClientRect();
+
+  const shapes = [
+    ...svg.querySelectorAll<SVGGeometryElement>(
+      "rect, circle, ellipse, polygon, path",
+    ),
+  ].filter(
+    (shape) =>
+      !shape.closest("defs, marker, clipPath") &&
+      getComputedStyle(shape).fill !== "none",
+  );
+
+  for (const label of svg.querySelectorAll("text, foreignObject")) {
+    const range = document.createRange();
+    range.selectNodeContents(label);
+
+    const text =
+      label.localName === "text"
+        ? label.getBoundingClientRect()
+        : range.getBoundingClientRect();
+
+    if (text.width === 0) {
+      continue;
+    }
+
+    const center = new DOMPoint(
+      text.x + text.width / 2,
+      text.y + text.height / 2,
+    );
+
+    // Labels are centered in their node, so that is the smallest shape there.
+    const node =
+      label.localName === "text"
+        ? shapes
+            .flatMap((shape) =>
+              shape.isPointInFill(
+                center.matrixTransform(shape.getScreenCTM()?.inverse()),
+              )
+                ? [shape.getBoundingClientRect()]
+                : [],
+            )
+            .toSorted((a, b) => a.width * a.height - b.width * b.height)[0]
+        : label.getBoundingClientRect();
+
+    if (
+      [image, node ?? image].some(
+        ({ left, right }) =>
+          text.left < left - LABEL_TOLERANCE ||
+          text.right > right + LABEL_TOLERANCE,
+      )
+    ) {
+      return label.textContent;
+    }
+  }
+
+  return null;
+};
+
 const findProblem = (
   stage: HTMLElement,
   labels: Array<string>,
 ): string | null => {
-  if (!stage.querySelector("svg")) {
+  const svg = stage.querySelector("svg");
+
+  if (!svg) {
     return `not rendered: ${stage.textContent?.trim()}`;
   }
+
+  const cutOff = findCutOffLabel(svg);
 
   for (const style of stage.querySelectorAll("style")) {
     style.remove();
@@ -97,8 +164,8 @@ const findProblem = (
   // Engines wrap labels differently, so whitespace can't be compared.
   const text = stage.textContent?.replaceAll(/\s/g, "") ?? "";
 
-  // A statement that was not understood can end up as the label of a node.
-  if (text.includes("-->")) {
+  // A statement or tag that was not understood can end up in a label.
+  if (/-->|<\/\w/.test(text)) {
     return "shows part of its source as a label";
   }
 
@@ -106,7 +173,11 @@ const findProblem = (
     (label) => !text.includes(label.replaceAll(/\s/g, "")),
   );
 
-  return missing.length > 0 ? `missing ${missing.join(", ")}` : null;
+  if (missing.length > 0) {
+    return `missing ${missing.join(", ")}`;
+  }
+
+  return cutOff === null ? null : `cuts off ${cutOff.trim()}`;
 };
 
 globalThis.bench = {
@@ -174,26 +245,31 @@ globalThis.bench = {
   renderDiagram: async ({ source, labels }) => {
     const { renderMermaid, stage } = mountMermaid();
     const samples: Array<number> = [];
-    const deadline = performance.now() + DIAGRAM_BUDGET_MS;
+    let first = 0;
+
+    const draw = async (code: string) => {
+      const start = performance.now();
+      stage.innerHTML = await renderMermaid(code);
+      await painted();
+
+      return performance.now() - start;
+    };
 
     try {
-      // Loads the code for this type of diagram.
-      stage.innerHTML = await renderMermaid(source);
+      first = await draw(source);
+      const deadline = performance.now() + DIAGRAM_BUDGET_MS;
 
       while (
         samples.length === 0 ||
         (samples.length < DIAGRAM_SAMPLES && performance.now() < deadline)
       ) {
         // The comment makes the source new to the renderer's cache.
-        const start = performance.now();
-        const svg = await renderMermaid(`${source}\n%% ${samples.length}`);
-        samples.push(performance.now() - start);
-        stage.innerHTML = svg;
+        samples.push(await draw(`${source}\n%% ${samples.length}`));
       }
 
-      return { samples, problem: findProblem(stage, labels) };
+      return { first, samples, problem: findProblem(stage, labels) };
     } catch (error) {
-      return { samples, problem: `crashed: ${String(error)}` };
+      return { first, samples, problem: `crashed: ${String(error)}` };
     }
   },
 

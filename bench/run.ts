@@ -136,19 +136,42 @@ const reportLatency = (latency: Latency, baseline?: Latency) => {
 
 const reportMermaid = (mermaid: Mermaid, baseline?: Mermaid) => {
   const before = comparable(mermaid, baseline);
-  const times = Object.values(mermaid.diagrams);
-  const oldTimes = before && Object.values(before.diagrams);
+  const diagrams = Object.entries(mermaid.diagrams);
+
+  // Only of the diagrams both have, or adding one would look like a change.
+  const oldDiagrams = Object.entries(before?.diagrams ?? {}).filter(
+    ([name]) => name in mermaid.diagrams,
+  );
 
   const summary = (name: string, p: number) => [
     name,
-    milliseconds(percentile(times, p), oldTimes && percentile(oldTimes, p)),
+    ...(["first", "again"] as const).map((time) =>
+      milliseconds(
+        percentile(
+          diagrams.map(([, times]) => times[time]),
+          p,
+        ),
+        oldDiagrams.length === diagrams.length
+          ? percentile(
+              oldDiagrams.map(([, times]) => times[time]),
+              p,
+            )
+          : undefined,
+      ),
+    ),
   ];
 
   printTable("Mermaid", [
-    ...Object.entries(mermaid.diagrams).map(([name, time]) => [
-      name,
-      milliseconds(time, before?.diagrams[name]),
-    ]),
+    ["", "first", "again"],
+    ...diagrams.map(([name, { first, again }]) => {
+      const old = before?.diagrams[name];
+
+      return [
+        name,
+        milliseconds(first, old?.first),
+        milliseconds(again, old?.again),
+      ];
+    }),
     summary("p50", 0.5),
     summary("p90", 0.9),
     summary("slowest", 1),

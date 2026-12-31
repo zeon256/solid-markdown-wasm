@@ -22,12 +22,13 @@ Please provide a clear description of your changes in the pull request. We will 
 pnpm bench              # Everything
 pnpm bench size         # WASM and JavaScript size
 pnpm bench latency      # WASM load time, and opening and typing into documents of 10 to 250 KB
-pnpm bench mermaid      # Mermaid speed, missing content and script injection
+pnpm bench mermaid      # Mermaid speed, missing or cut-off content and script injection
 pnpm bench --save       # Make the results the new baseline
 ```
 
 - The WASM is built from the current sources, which takes a few minutes after a change to the Rust code.
 - Times are only compared with a baseline from the same CPU and Chrome version. On another machine, run `pnpm bench --save` before your change and `pnpm bench` after it.
+- The first Mermaid diagram is timed on a page that has not loaded Mermaid yet, over a 50 Mbit/s connection.
 - Close other programs while it runs, and repeat a run before trusting a difference of a few percent.
 - The goal is for typing to feel instant: 95% of edits painted within 50 ms in documents up to 100 KB.
 

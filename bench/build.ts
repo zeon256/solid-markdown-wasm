@@ -5,7 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { brotliCompress, gzip } from "node:zlib";
@@ -127,7 +127,10 @@ export async function buildWasm() {
   await writeFile(PKG_SOURCE, source);
 }
 
-/** Build the page the browser benchmarks run in. */
+/**
+ * Build the page the browser benchmarks run in, with a brotli copy of each file
+ * the throttled ones download.
+ */
 export async function buildPage() {
   await build({
     configFile: false,
@@ -141,6 +144,25 @@ export async function buildPage() {
       chunkSizeWarningLimit: Infinity,
     },
   });
+
+  const files = await readdir(PAGE_DIST, { recursive: true });
+
+  await Promise.all(
+    files
+      // The Markdown WASM is only loaded without throttling.
+      .filter(
+        (file) =>
+          /\.(?:js|css|wasm)$/.test(file) &&
+          !file.includes("markdown_renderer_bg"),
+      )
+      .map(async (file) => {
+        const path = resolve(PAGE_DIST, file);
+        await writeFile(
+          `${path}.br`,
+          await compressBrotli(await readFile(path)),
+        );
+      }),
+  );
 }
 
 /** Bundle the library as it is published and return its chunks' code. */

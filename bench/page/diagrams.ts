@@ -110,6 +110,38 @@ export const DIAGRAMS: Array<Diagram> = [
     B --> C[emoji 🔥 label]`,
     labels: ["日本語のラベル", "Übergröße", "emoji 🔥 label"],
   },
+  {
+    name: "flowchart, HTML in labels",
+    source: `flowchart LR
+    A["first line<br/>second line"] --> B["<b>bold</b> and <i>italic</i>"]
+    B --> C["\`**strong** markdown\`"]`,
+    labels: ["first line", "second line", "bold", "italic", "strong"],
+  },
+  {
+    name: "flowchart, links to itself and back",
+    source: `flowchart TD
+    Q[Queue] --> P{Priority}
+    P -->|urgent| A[Worker A]
+    P -->|normal| B[Worker B]
+    A -->|retry| A
+    B -->|backoff| B
+    A -->|handoff| B
+    B -->|return| A
+    A -->|requeue| Q`,
+    labels: [
+      "Queue",
+      "Priority",
+      "urgent",
+      "normal",
+      "Worker A",
+      "Worker B",
+      "retry",
+      "backoff",
+      "handoff",
+      "return",
+      "requeue",
+    ],
+  },
   layeredFlowchart(4, 5),
   layeredFlowchart(5, 7),
   feedbackFlowchart(40),
@@ -248,6 +280,111 @@ export const DIAGRAMS: Array<Diagram> = [
       Make tea: 5: Me
       Do work: 1: Me, Cat`,
     labels: ["My day", "Work", "Make tea", "Do work", "Cat"],
+  },
+  {
+    name: "block",
+    source: `block-beta
+    columns 3
+    web["Web client"] space api["API server"]
+    web --> api
+    db[("Database")]`,
+    labels: ["Web client", "API server", "Database"],
+  },
+  {
+    name: "C4",
+    source: `C4Context
+    title Inventory
+    Person(user, "Customer")
+    System(shop, "Web shop")
+    Rel(user, shop, "Places orders")`,
+    labels: ["Inventory", "Customer", "Web shop", "Places orders"],
+  },
+  {
+    name: "XY chart",
+    source: `xychart-beta
+    title "Revenue"
+    x-axis [jan, feb, mar]
+    y-axis "Dollars" 0 --> 100
+    bar [20, 50, 80]
+    line [25, 45, 90]`,
+    labels: ["Revenue", "jan", "feb", "mar", "Dollars"],
+  },
+  {
+    name: "quadrant chart",
+    source: `quadrantChart
+    title Campaigns
+    x-axis Low reach --> High reach
+    y-axis Low cost --> High cost
+    quadrant-1 Expand
+    quadrant-2 Promote
+    quadrant-3 Rethink
+    quadrant-4 Improve
+    Newsletter: [0.3, 0.6]`,
+    labels: ["Campaigns", "Low reach", "High cost", "Expand", "Newsletter"],
+  },
+  {
+    name: "radar",
+    source: `radar-beta
+    title Skills
+    axis speed["Speed"], size["Size"], safety["Safety"]
+    curve now["Today"]{3, 2, 4}`,
+    labels: ["Skills", "Speed", "Size", "Safety", "Today"],
+  },
+  {
+    name: "treemap",
+    source: `treemap-beta
+    "Budget"
+        "Salaries": 60
+        "Hardware": 25`,
+    labels: ["Budget", "Salaries", "Hardware"],
+  },
+  {
+    name: "sankey",
+    source: `sankey-beta
+    Coal,Electricity,30
+    Solar,Electricity,20
+    Electricity,Homes,50`,
+    labels: ["Coal", "Electricity", "Solar", "Homes"],
+  },
+  {
+    name: "packet",
+    source: `packet-beta
+    0-15: "Source port"
+    16-31: "Target port"`,
+    labels: ["Source port", "Target port"],
+  },
+  {
+    name: "kanban",
+    source: `kanban
+    todo[To do]
+      docs[Write docs]
+    done[Done]
+      ship[Ship it]`,
+    labels: ["To do", "Write docs", "Done", "Ship it"],
+  },
+  {
+    name: "requirement",
+    source: `requirementDiagram
+    requirement login {
+      id: 1
+      text: Users can sign in
+      risk: high
+      verifymethod: test
+    }
+    element form {
+      type: page
+    }
+    form - satisfies -> login`,
+    labels: ["login", "Users can sign in", "form", "satisfies"],
+  },
+  {
+    name: "architecture",
+    source: `architecture-beta
+    group cloud(cloud)[Cloud]
+    service web(server)[Web] in cloud
+    service db(database)[Storage] in cloud
+    web:R --> L:db`,
+    labels: ["Cloud", "Web", "Storage"],
   },
 ];
 
