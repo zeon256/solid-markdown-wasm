@@ -14,9 +14,6 @@ importers:
       markdown-renderer:
         specifier: file:./markdown-renderer/pkg/
         version: file:markdown-renderer/pkg
-      mermaid:
-        specifier: ^11.12.2
-        version: 11.12.2
     devDependencies:
       '@cloudflare/oxlint-config':
         specifier: 0.3.0
@@ -30,6 +27,9 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      mermaid:
+        specifier: ^11.12.2
+        version: 11.12.2
       oxfmt:
         specifier: 0.75.0
         version: 0.75.0
@@ -3148,8 +3148,7 @@ snapshots:
 
   acorn@8.15.0: {}
 
-  acorn@8.19.2:
-    optional: true
+  acorn@8.19.2: {}
 
   ajv-draft-04@1.0.0(ajv@8.13.0):
     optionalDependencies:
@@ -4176,7 +4175,7 @@ snapshots:
   unplugin@2.3.11:
     dependencies:
       '@jridgewell/remapping': 2.3.5
-      acorn: 8.15.0
+      acorn: 8.19.2
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 

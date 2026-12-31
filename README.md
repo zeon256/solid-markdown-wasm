@@ -266,6 +266,12 @@ The default styles use CSS variables that you can override:
 | ------------------------ | --------- | -------------------------------------------------- | ------- |
 | `immediateRenderMermaid` | `boolean` | If true, diagrams render immediately on page load. | `false` |
 
+Mermaid itself is bundled. If you pass `mermaidConfig` from TypeScript, also install `mermaid` as a dev dependency so the config is type-checked:
+
+```bash
+npm install -D mermaid@11
+```
+
 ### Customizing Mermaid Styles
 
 You can customize the appearance of Mermaid diagrams and the full-screen preview modal using the following CSS classes.
