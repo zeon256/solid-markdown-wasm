@@ -13,7 +13,7 @@ typst = "0.14.2"
 typst-svg = "0.14.2"
 syntect = { version = "5.0.0", default-features = false, features = ["default-fancy"]}
 mini-moka = { version = "0.10.3", optional = true }
-ammonia = { version = "4.1.2", optional = true }
+ammonia = { version = "4.1.12", optional = true }
 
 [features]
 default = ["mini-moka"]
