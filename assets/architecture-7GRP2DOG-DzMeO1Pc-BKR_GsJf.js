@@ -1,1 +1,0 @@
-export{m as createArchitectureServices}from"./mermaid-parser.core-BkZSctEe-B4cpy5sW.js";
