@@ -97,25 +97,134 @@
   "mermaid": {
     "machine": "AMD Ryzen 7 5800X3D 8-Core Processor, Chrome/149.0.7827.114",
     "diagrams": {
-      "flowchart, small": 24.6,
-      "flowchart, apostrophe in a label": 15.9,
-      "flowchart, chain with a labeled edge": 22.7,
-      "flowchart, dashes in ids": 16.1,
-      "flowchart, nested subgraphs and styles": 35.3,
-      "flowchart, wide characters": 17.7,
-      "flowchart, 4x5 dense layers": 150.8,
-      "flowchart, 5x7 dense layers": 362.9,
-      "flowchart, 40 nodes with back edges": 135.8,
-      "sequence": 16.9,
-      "class": 30.9,
-      "state": 33.9,
-      "entity relationship": 19.9,
-      "gantt": 8.4,
-      "pie": 4.8,
-      "git graph": 9.9,
-      "mindmap": 27.5,
-      "timeline": 8,
-      "journey": 7.6
+      "flowchart, small": {
+        "first": 126.8,
+        "again": 25.7
+      },
+      "flowchart, apostrophe in a label": {
+        "first": 111.5,
+        "again": 18.4
+      },
+      "flowchart, chain with a labeled edge": {
+        "first": 121.4,
+        "again": 23.1
+      },
+      "flowchart, dashes in ids": {
+        "first": 113.1,
+        "again": 18.4
+      },
+      "flowchart, nested subgraphs and styles": {
+        "first": 140.3,
+        "again": 33.8
+      },
+      "flowchart, wide characters": {
+        "first": 132.2,
+        "again": 18.3
+      },
+      "flowchart, HTML in labels": {
+        "first": 128.7,
+        "again": 19
+      },
+      "flowchart, links to itself and back": {
+        "first": 139.1,
+        "again": 33.9
+      },
+      "flowchart, 4x5 dense layers": {
+        "first": 272.6,
+        "again": 159.1
+      },
+      "flowchart, 5x7 dense layers": {
+        "first": 496,
+        "again": 367.8
+      },
+      "flowchart, 40 nodes with back edges": {
+        "first": 250.6,
+        "again": 139.8
+      },
+      "sequence": {
+        "first": 69.7,
+        "again": 18.7
+      },
+      "class": {
+        "first": 128.5,
+        "again": 34.3
+      },
+      "state": {
+        "first": 125.9,
+        "again": 33.8
+      },
+      "entity relationship": {
+        "first": 105.1,
+        "again": 20.8
+      },
+      "gantt": {
+        "first": 54.5,
+        "again": 9.9
+      },
+      "pie": {
+        "first": 130.9,
+        "again": 6.6
+      },
+      "git graph": {
+        "first": 144.4,
+        "again": 10.9
+      },
+      "mindmap": {
+        "first": 150.6,
+        "again": 28.3
+      },
+      "timeline": {
+        "first": 47.5,
+        "again": 8.3
+      },
+      "journey": {
+        "first": 51,
+        "again": 7.4
+      },
+      "block": {
+        "first": 61.7,
+        "again": 18.2
+      },
+      "C4": {
+        "first": 68,
+        "again": 12
+      },
+      "XY chart": {
+        "first": 54.7,
+        "again": 9.9
+      },
+      "quadrant chart": {
+        "first": 49.5,
+        "again": 8.1
+      },
+      "radar": {
+        "first": 135.4,
+        "again": 5.6
+      },
+      "treemap": {
+        "first": 158.1,
+        "again": 6.9
+      },
+      "sankey": {
+        "first": 44.6,
+        "again": 7.1
+      },
+      "packet": {
+        "first": 128.6,
+        "again": 4.9
+      },
+      "kanban": {
+        "first": 61.4,
+        "again": 15.1
+      },
+      "requirement": {
+        "first": 104.7,
+        "again": 19
+      },
+      "architecture": {
+        "first": 211.6,
+        "again": 20.2
+      }
     },
     "problems": {},
     "attacks": []

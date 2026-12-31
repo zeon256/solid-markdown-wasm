@@ -10,7 +10,11 @@ export interface TypingSamples {
   render: Array<number>;
 }
 
+/** Times run until the diagram has been painted. */
 export interface DiagramResult {
+  /** The first render, which loads the engine. */
+  first: number;
+  /** Renders after that. */
   samples: Array<number>;
   /** Why the diagram is wrong, or null if it is fine. */
   problem: string | null;

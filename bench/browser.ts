@@ -1,10 +1,13 @@
 // Runs the benchmark page in Chrome.
 
+import { createReadStream, existsSync } from "node:fs";
 import { cpus } from "node:os";
+import { extname, join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { launch } from "puppeteer-core";
 import type { Browser } from "puppeteer-core";
 import { preview } from "vite";
+import type { Plugin } from "vite";
 import { PAGE_DIST } from "./build.ts";
 import type { DiagramResult } from "./page/api.ts";
 import { ATTACKS, DIAGRAMS } from "./page/diagrams.ts";
@@ -12,6 +15,9 @@ import type { DocumentKind } from "./page/documents.ts";
 
 const LOADS = 3;
 const DIAGRAM_LIMIT_MS = 20_000;
+
+/** What a Mermaid engine is downloaded over: 50 Mbit/s, in bytes per second. */
+const NETWORK = { download: 50e6 / 8, upload: 10e6 / 8, latency: 20 };
 
 const DOCUMENTS: Array<{ kind: DocumentKind; kb: number }> = [
   // How latency grows with the document.
@@ -45,10 +51,17 @@ export interface Latency {
   documents: Record<string, DocumentLatency>;
 }
 
+/** Milliseconds until a diagram is painted. */
+export interface DiagramTimes {
+  /** On a page that has not shown a diagram yet, so it includes downloads. */
+  first: number;
+  /** Once everything it needs is loaded (p50). */
+  again: number;
+}
+
 export interface Mermaid {
   machine: string;
-  /** Median render time by diagram. */
-  diagrams: Record<string, number>;
+  diagrams: Record<string, DiagramTimes>;
   /** What is wrong, by diagram. */
   problems: Record<string, string>;
   /** The attacks that got a script to run. */
@@ -64,6 +77,34 @@ export const percentile = (samples: Array<number>, p: number): number => {
   }
 
   return Math.round(value * 10) / 10;
+};
+
+const CONTENT_TYPES: Record<string, string> = {
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".wasm": "application/wasm",
+};
+
+/** Vite's preview server doesn't compress, which would inflate downloads. */
+const serveCompressed: Plugin = {
+  name: "serve-compressed",
+  configurePreviewServer: ({ middlewares }) => {
+    middlewares.use((request, response, next) => {
+      const { pathname } = new URL(request.url ?? "/", "http://localhost");
+      const file = join(PAGE_DIST, `${pathname}.br`);
+      const type = CONTENT_TYPES[extname(pathname)];
+
+      if (type === undefined || !existsSync(file)) {
+        next();
+
+        return;
+      }
+
+      response.setHeader("Content-Type", type);
+      response.setHeader("Content-Encoding", "br");
+      createReadStream(file).pipe(response);
+    });
+  },
 };
 
 /** Open the page in a new profile, so that no run finds another's caches. */
@@ -82,6 +123,7 @@ async function withBrowser<T>(
   const server = await preview({
     configFile: false,
     root: import.meta.dirname,
+    plugins: [serveCompressed],
     build: { outDir: PAGE_DIST },
     preview: { host: "127.0.0.1" },
   });
@@ -182,21 +224,29 @@ export const measureMermaid = () =>
     for (const diagram of DIAGRAMS) {
       console.log(`Rendering ${diagram.name}...`);
       const page = await openPage(browser, url);
+      await page.emulateNetworkConditions(NETWORK);
 
-      const { samples, problem } = await Promise.race<DiagramResult>([
+      const { first, samples, problem } = await Promise.race<DiagramResult>([
         page.evaluate(
           (...args) => globalThis.bench.renderDiagram(...args),
           diagram,
         ),
         setTimeout(
           DIAGRAM_LIMIT_MS,
-          { samples: [], problem: `took over ${DIAGRAM_LIMIT_MS} ms` },
+          {
+            first: 0,
+            samples: [],
+            problem: `took over ${DIAGRAM_LIMIT_MS} ms`,
+          },
           { ref: false },
         ),
       ]);
 
       if (samples.length > 0) {
-        results.diagrams[diagram.name] = percentile(samples, 0.5);
+        results.diagrams[diagram.name] = {
+          first: percentile([first], 1),
+          again: percentile(samples, 0.5),
+        };
       }
 
       if (problem !== null) {
