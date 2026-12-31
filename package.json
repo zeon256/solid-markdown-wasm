@@ -32,14 +32,14 @@
   },
   "dependencies": {
     "lucide": "^1.72.0",
-    "markdown-renderer": "file:./markdown-renderer/pkg/",
-    "mermaid": "^11.12.2"
+    "markdown-renderer": "file:./markdown-renderer/pkg/"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "0.3.0",
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.3",
     "@types/node": "^26.6.12",
+    "mermaid": "^11.12.2",
     "oxfmt": "0.75.0",
     "oxlint": "1.99.0",
     "solid-js": "2.0.3",
@@ -50,7 +50,13 @@
   },
   "peerDependencies": {
     "@solidjs/web": "^2.0.3",
+    "mermaid": "^11.0.0",
     "solid-js": "^2.0.3"
+  },
+  "peerDependenciesMeta": {
+    "mermaid": {
+      "optional": true
+    }
   },
   "packageManager": "pnpm@11.9.0"
 }
