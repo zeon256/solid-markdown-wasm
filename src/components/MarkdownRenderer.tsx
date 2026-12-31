@@ -10,7 +10,7 @@ import {
   Play,
   X,
 } from "lucide";
-import init, { render_md } from "markdown-renderer";
+import init, { render_md, render_md_with_diagrams } from "markdown-renderer";
 import type { Themes } from "markdown-renderer";
 import {
   Show,
@@ -21,7 +21,13 @@ import {
 } from "solid-js";
 import type { Component } from "solid-js";
 import { createIcon, setIcon } from "../utils/icons.js";
-import { useMermaidRenderer } from "../utils/useMermaidRenderer.js";
+import {
+  DEFAULT_MERMAID_CONFIG,
+  getDiagramOptions,
+  getSystemTheme,
+  useMermaidRenderer,
+  watchSystemTheme,
+} from "../utils/useMermaidRenderer.js";
 import type { MermaidConfigFn } from "../utils/useMermaidRenderer.js";
 import {
   buildScrollMap,
@@ -184,6 +190,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
 
   // Current props are passed on every call, so no defaults are needed here.
   const { processBlocks, renderMermaid } = useMermaidRenderer();
+  const [systemTheme, setSystemTheme] = createSignal(getSystemTheme());
 
   // Store iframe data: element, wrapper, source, and dimensions
   const iframeCache = new Map<string, CachedIframe>();
@@ -649,8 +656,13 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
 
     void loadWasm();
 
+    const unwatchSystemTheme = watchSystemTheme(() => {
+      setSystemTheme(getSystemTheme());
+    });
+
     return () => {
       disposed = true;
+      unwatchSystemTheme();
       document.removeEventListener("click", handleCodeBlockClick);
       window.removeEventListener("scroll", repositionIframes, true);
       resizeObserver?.disconnect();
@@ -698,7 +710,18 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     const startTime = performance.now();
     console.log("[MarkdownRenderer] Rendering with theme:", theme);
 
-    const result = extractIframes(render_md(markdown, theme));
+    const html = props.immediateRenderMermaid
+      ? render_md_with_diagrams(
+          markdown,
+          theme,
+          ...getDiagramOptions(
+            props.mermaidConfig ?? DEFAULT_MERMAID_CONFIG,
+            systemTheme(),
+          ),
+        )
+      : render_md(markdown, theme);
+
+    const result = extractIframes(html);
     console.debug(`Time taken: ${performance.now() - startTime}`);
 
     return { ...result, lineCount: countLines(markdown) };

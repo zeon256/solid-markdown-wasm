@@ -224,6 +224,8 @@ export const measureMermaid = () =>
     for (const diagram of DIAGRAMS) {
       console.log(`Rendering ${diagram.name}...`);
       const page = await openPage(browser, url);
+      // Whoever sees a diagram is already looking at rendered Markdown.
+      await page.evaluate(() => globalThis.bench.load());
       await page.emulateNetworkConditions(NETWORK);
 
       const { first, samples, problem } = await Promise.race<DiagramResult>([

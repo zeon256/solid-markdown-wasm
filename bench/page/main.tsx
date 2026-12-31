@@ -1,5 +1,5 @@
 import { render } from "@solidjs/web";
-import { render_md } from "markdown-renderer";
+import { render_md_with_diagrams } from "markdown-renderer";
 import { createSignal } from "solid-js";
 import type { Component } from "solid-js";
 
@@ -7,7 +7,12 @@ import "../../example/src/styles/base.css";
 import "../../example/src/styles/markdown.css";
 import "../../example/src/styles/code-blocks.css";
 import "../../example/src/styles/mermaid.css";
-import { MarkdownRenderer, useMermaidRenderer } from "../../src/index.ts";
+import {
+  DEFAULT_MERMAID_CONFIG,
+  MarkdownRenderer,
+  useMermaidRenderer,
+} from "../../src/index.ts";
+import { getDiagramOptions } from "../../src/utils/useMermaidRenderer.ts";
 import { buildDocument } from "./documents.ts";
 
 const THEME = "one-dark";
@@ -74,7 +79,9 @@ const mountMermaid = () => {
     return null;
   };
 
-  render(() => <Host />, root);
+  const host = document.createElement("div");
+  document.body.append(host);
+  render(() => <Host />, host);
 
   const stage = document.createElement("div");
   document.body.append(stage);
@@ -235,7 +242,11 @@ globalThis.bench = {
       typed += "e";
       const source = head + typed + tail;
       const start = performance.now();
-      render_md(source, THEME);
+      render_md_with_diagrams(
+        source,
+        THEME,
+        ...getDiagramOptions(DEFAULT_MERMAID_CONFIG),
+      );
       renderOnly.push(performance.now() - start);
     }
 

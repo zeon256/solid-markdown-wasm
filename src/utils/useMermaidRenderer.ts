@@ -1,14 +1,9 @@
-import type { MermaidConfig } from "mermaid";
-import { onSettled } from "solid-js";
+import init, { render_mermaid } from "markdown-renderer";
 
-const CACHE_KEY = "mermaid-cache-v3";
-const MAX_CACHE_SIZE = 50;
+type ColorScheme = "dark" | "default";
 
-// Current version of our styling to invalidate cache when we change these variables
-// or update Mermaid. Diagrams cached before v9 may contain scripts.
-const STYLE_VERSION = "v10";
-
-export type MermaidConfigFn = (theme: "dark" | "default") => MermaidConfig;
+/** Returns a Mermaid configuration, which has to survive `JSON.stringify`. */
+export type MermaidConfigFn = (theme: ColorScheme) => object;
 
 export const DEFAULT_MERMAID_CONFIG: MermaidConfigFn = (theme) => {
   const isDark = theme === "dark";
@@ -36,6 +31,7 @@ export const DEFAULT_MERMAID_CONFIG: MermaidConfigFn = (theme) => {
       tertiaryColor: isDark ? "#222222" : "#eeeeee",
 
       // Backgrounds and Text
+      background: bkgColor,
       mainBkg: bkgColor,
       nodeBkg: surfaceColor,
       textColor,
@@ -43,6 +39,7 @@ export const DEFAULT_MERMAID_CONFIG: MermaidConfigFn = (theme) => {
       clusterBkg: surfaceColor,
       clusterBorder: borderColor,
       defaultLinkColor: mutedColor,
+      arrowheadColor: mutedColor,
       titleColor: textColor,
       edgeLabelBackground: bkgColor,
 
@@ -72,7 +69,7 @@ export const DEFAULT_MERMAID_CONFIG: MermaidConfigFn = (theme) => {
 };
 
 // Detect if user prefers dark mode
-const getSystemTheme = (): "dark" | "default" => {
+export const getSystemTheme = (): ColorScheme => {
   if (typeof window !== "undefined") {
     // Check for data-theme attribute first (set by our App)
     const attr = document
@@ -96,6 +93,33 @@ const getSystemTheme = (): "dark" | "default" => {
   return "default";
 };
 
+/** Call `onChange` whenever `getSystemTheme` may return something else. */
+export const watchSystemTheme = (onChange: () => void) => {
+  const observer = new MutationObserver(onChange);
+
+  observer.observe(document.documentElement, {
+    attributeFilter: ["data-theme"],
+    subtree: true,
+  });
+
+  const query = window.matchMedia("(prefers-color-scheme: dark)");
+  query.addEventListener("change", onChange);
+
+  return () => {
+    observer.disconnect();
+    query.removeEventListener("change", onChange);
+  };
+};
+
+/** What the WASM needs to draw diagrams: the config as JSON and the page's width. */
+export const getDiagramOptions = (
+  configFn: MermaidConfigFn,
+  theme = getSystemTheme(),
+): [config: string, width: number] => [
+  JSON.stringify(configFn(theme)),
+  document.body.clientWidth,
+];
+
 // Simple hash function to generate stable keys from Mermaid source
 function simpleHash(str: string): string {
   let hash = 0;
@@ -109,59 +133,10 @@ function simpleHash(str: string): string {
   return Math.abs(hash).toString(36);
 }
 
-// Load cache from localStorage
-function loadCache(): Map<string, string> {
-  try {
-    const cached = localStorage.getItem(CACHE_KEY);
-
-    if (cached) {
-      // SAFETY: CACHE_KEY is only written by saveCache() as JSON of
-      // Map<string, string> entries; malformed data throws into the catch below.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      const entries = JSON.parse(cached) as Array<[string, string]>;
-
-      return new Map(entries);
-    }
-  } catch (error) {
-    console.warn("Failed to load Mermaid cache:", error);
-  }
-
-  return new Map();
-}
-
-// Save cache to localStorage
-function saveCache(cache: Map<string, string>): void {
-  try {
-    const entries = [...cache.entries()];
-    localStorage.setItem(CACHE_KEY, JSON.stringify(entries));
-  } catch (error) {
-    console.warn("Failed to save Mermaid cache:", error);
-  }
-}
-
-// LRU eviction: convert Map to array, remove first entry, convert back
-function evictOldest(cache: Map<string, string>): Map<string, string> {
-  const entries = [...cache.entries()];
-  entries.shift(); // Remove oldest entry
-
-  return new Map(entries);
-}
-
 export function useMermaidRenderer(
   immediateRender = false,
   configFn: MermaidConfigFn = DEFAULT_MERMAID_CONFIG,
 ) {
-  let mermaidCache = loadCache();
-
-  // Save cache periodically
-  onSettled(() => {
-    const interval = setInterval(() => {
-      saveCache(mermaidCache);
-    }, 5000); // Save every 5 seconds if changed
-
-    return () => clearInterval(interval);
-  });
-
   const expandedHashes = new Set<string>();
 
   // Render a single Mermaid diagram
@@ -169,42 +144,10 @@ export function useMermaidRenderer(
     code: string,
     currentConfigFn: MermaidConfigFn = configFn,
   ): Promise<string> => {
-    const theme = getSystemTheme();
-
-    // Include config source in hash to invalidate cache when styling changes
-    const configHash = simpleHash(currentConfigFn.toString());
-    const hash = simpleHash(`${code}_${theme}_${STYLE_VERSION}_${configHash}`);
-
-    // Check cache first
-    const cached = mermaidCache.get(hash);
-
-    if (cached) {
-      return cached;
-    }
-
     try {
-      // Large, so only pages that render a diagram load it
-      const { default: mermaid } = await import("mermaid");
+      await init();
 
-      // Always re-init to ensure theme is correct before rendering
-      mermaid.initialize(currentConfigFn(theme));
-
-      // Create a unique ID for this render
-      const id = `mermaid-${hash}`;
-      const { svg } = await mermaid.render(id, code);
-
-      // Update cache
-      mermaidCache.set(hash, svg);
-
-      // LRU eviction if cache is too large
-      if (mermaidCache.size > MAX_CACHE_SIZE) {
-        mermaidCache = evictOldest(mermaidCache);
-      }
-
-      // Save to localStorage
-      saveCache(mermaidCache);
-
-      return svg;
+      return render_mermaid(code, ...getDiagramOptions(currentConfigFn));
     } catch (error) {
       console.error("Mermaid render error:", error);
 
@@ -252,9 +195,7 @@ export function useMermaidRenderer(
       const theme = getSystemTheme();
       const configHash = simpleHash(currentConfigFn.toString());
 
-      const hash = simpleHash(
-        `${code}_${theme}_${STYLE_VERSION}_${configHash}`,
-      );
+      const hash = simpleHash(`${code}_${theme}_${configHash}`);
 
       if (
         container.dataset.mermaidProcessed === "true" &&

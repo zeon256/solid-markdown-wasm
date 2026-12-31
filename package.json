@@ -40,7 +40,6 @@
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.3",
     "@types/node": "^26.6.12",
-    "mermaid": "^11.17.2",
     "oxfmt": "0.75.0",
     "oxlint": "1.99.0",
     "puppeteer-core": "^26.3.0",
@@ -52,13 +51,7 @@
   },
   "peerDependencies": {
     "@solidjs/web": "^2.0.3",
-    "mermaid": "^11.0.0",
     "solid-js": "^2.0.3"
-  },
-  "peerDependenciesMeta": {
-    "mermaid": {
-      "optional": true
-    }
   },
   "packageManager": "pnpm@11.9.0"
 }
