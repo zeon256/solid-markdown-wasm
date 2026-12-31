@@ -12,6 +12,15 @@ export default defineConfig({
       insertTypesEntry: true,
       include: ["src"],
       tsconfigPath: "./tsconfig.app.json",
+      // The plugin resolves "markdown-renderer" to markdown-renderer/pkg, which
+      // is not published. Point at the copy in dist/ (see copy-wasm-files),
+      // which is one directory closer to every emitted file.
+      beforeWriteFile: (_filePath, content) => ({
+        content: content.replaceAll(
+          /(['"])\.\.\/((?:\.\.\/)*)markdown-renderer\/pkg\1/g,
+          "$1./$2markdown_renderer.js$1",
+        ),
+      }),
     }),
     {
       name: "cargo-build",
