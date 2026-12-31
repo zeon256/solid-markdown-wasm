@@ -1,0 +1,123 @@
+{
+  "size": {
+    "wasm": {
+      "raw": 21832493,
+      "gzip": 9594371,
+      "brotli": 7232244
+    },
+    "startupJs": {
+      "raw": 645731,
+      "gzip": 161030,
+      "brotli": 140049
+    },
+    "lazyJs": {
+      "raw": 2795654,
+      "gzip": 693160,
+      "brotli": 584191
+    }
+  },
+  "latency": {
+    "machine": "AMD Ryzen 7 5800X3D 8-Core Processor, Chrome/149.0.7827.114",
+    "load": 344,
+    "documents": {
+      "mixed 10 KB": {
+        "kb": 10,
+        "open": 234.8,
+        "typing": {
+          "p50": 22.5,
+          "p95": 25.4
+        },
+        "wasm": 9.3
+      },
+      "mixed 50 KB": {
+        "kb": 50,
+        "open": 426.4,
+        "typing": {
+          "p50": 106.9,
+          "p95": 114.6
+        },
+        "wasm": 44.2
+      },
+      "mixed 100 KB": {
+        "kb": 100,
+        "open": 650.6,
+        "typing": {
+          "p50": 208.5,
+          "p95": 226
+        },
+        "wasm": 87.3
+      },
+      "mixed 250 KB": {
+        "kb": 250,
+        "open": 1333.1,
+        "typing": {
+          "p50": 518.6,
+          "p95": 582.3
+        },
+        "wasm": 216.7
+      },
+      "prose 100 KB": {
+        "kb": 100,
+        "open": 140.4,
+        "typing": {
+          "p50": 67.4,
+          "p95": 73.2
+        },
+        "wasm": 21.5
+      },
+      "code 100 KB": {
+        "kb": 100,
+        "open": 618.7,
+        "typing": {
+          "p50": 151.3,
+          "p95": 157.7
+        },
+        "wasm": 52.8
+      },
+      "math 100 KB": {
+        "kb": 100,
+        "open": 969.1,
+        "typing": {
+          "p50": 667.1,
+          "p95": 735.7
+        },
+        "wasm": 342.2
+      },
+      "diagrams 10 KB": {
+        "kb": 10,
+        "open": 421.9,
+        "typing": {
+          "p50": 50,
+          "p95": 58.1
+        },
+        "wasm": 2.3
+      }
+    }
+  },
+  "mermaid": {
+    "machine": "AMD Ryzen 7 5800X3D 8-Core Processor, Chrome/149.0.7827.114",
+    "diagrams": {
+      "flowchart, small": 14.9,
+      "flowchart, apostrophe in a label": 8.6,
+      "flowchart, chain with a labeled edge": 11.2,
+      "flowchart, dashes in ids": 7.9,
+      "flowchart, nested subgraphs and styles": 21.5,
+      "flowchart, wide characters": 8.6,
+      "flowchart, 4x5 dense layers": 88.7,
+      "flowchart, 5x7 dense layers": 238.3,
+      "flowchart, 40 nodes with back edges": 80.4,
+      "sequence": 6.4,
+      "class": 15.8,
+      "state": 23.8,
+      "entity relationship": 11.5,
+      "gantt": 4.2,
+      "pie": 2.7,
+      "git graph": 3.6,
+      "mindmap": 15.9,
+      "timeline": 4.2,
+      "journey": 3.6
+    },
+    "problems": {},
+    "attacks": []
+  }
+}
