@@ -14,7 +14,7 @@
   ],
   "type": "module",
   "module": "./dist/solid-markdown-wasm.es.js",
-  "types": "./dist/solid-markdown-wasm.es.d.ts",
+  "types": "./dist/index.d.ts",
   "publishConfig": {
     "provenance": true,
     "registry": "https://registry.npmjs.org/"

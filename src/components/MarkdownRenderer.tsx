@@ -20,9 +20,9 @@ import {
   onSettled,
 } from "solid-js";
 import type { Component } from "solid-js";
-import { createIcon, setIcon } from "../utils/icons";
-import { useMermaidRenderer } from "../utils/useMermaidRenderer";
-import type { MermaidConfigFn } from "../utils/useMermaidRenderer";
+import { createIcon, setIcon } from "../utils/icons.js";
+import { useMermaidRenderer } from "../utils/useMermaidRenderer.js";
+import type { MermaidConfigFn } from "../utils/useMermaidRenderer.js";
 import {
   buildScrollMap,
   countLines,
@@ -30,8 +30,8 @@ import {
   lineToOffset,
   offsetToLine,
   scrollEventTarget,
-} from "../utils/scrollSync";
-import type { ScrollMap } from "../utils/scrollSync";
+} from "../utils/scrollSync.js";
+import type { ScrollMap } from "../utils/scrollSync.js";
 
 export type { Themes } from "markdown-renderer";
 

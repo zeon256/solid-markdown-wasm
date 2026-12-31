@@ -9,7 +9,6 @@ export default defineConfig({
   plugins: [
     solid(),
     dts({
-      insertTypesEntry: true,
       include: ["src"],
       tsconfigPath: "./tsconfig.app.json",
       // The plugin resolves "markdown-renderer" to markdown-renderer/pkg, which
