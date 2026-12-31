@@ -8,11 +8,12 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 wasm-bindgen = "0.2.105"
-comrak = { git = "https://github.com/DoublePrecision/comrak.git", branch = "feat/math-renderer", default-features = false }
+comrak = { version = "1.5.0", default-features = false }
+typst = "0.14.2"
+typst-svg = "0.14.2"
 syntect = { version = "5.0.0", default-features = false, features = ["default-fancy"]}
 mini-moka = { version = "0.10.3", optional = true }
 ammonia = { version = "4.1.2", optional = true }
-regex = "1.12.2"
 
 [features]
 default = ["mini-moka"]
@@ -27,6 +28,7 @@ panic = 'abort'
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
+regex = "1.12.2"
 
 
 [[bench]]

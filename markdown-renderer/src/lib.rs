@@ -1,10 +1,13 @@
-use comrak::{Options, markdown_to_html_with_plugins, options::Plugins};
+use comrak::{Arena, Options, options::Plugins, parse_document};
 use std::{collections::HashMap, sync::LazyLock};
 use syntect::{dumps::from_binary, highlighting::ThemeSet, parsing::SyntaxSet};
 use wasm_bindgen::prelude::*;
 
+use crate::formatter::Formatter;
 use crate::syntect_plugin::{SyntectAdapterCached, SyntectAdapterCachedBuilder};
 
+mod formatter;
+mod math;
 mod syntect_plugin;
 
 #[wasm_bindgen]
@@ -488,25 +491,22 @@ fn sanitize_html(html: &str) -> String {
     SANITIZER.clean(html).to_string()
 }
 
-/// Regex to match </code></pre> sequences that follow code-block-wrapper structure.
-/// We look for </code></pre> which is the closing pattern for our syntax-highlighted code blocks.
-/// This is more specific than just </pre> to avoid affecting other pre tags.
-static CODE_BLOCK_CLOSE_REGEX: LazyLock<regex::Regex> =
-    LazyLock::new(|| regex::Regex::new(r"</code></pre>").unwrap());
+fn markdown_to_html(markdown: &str, plugins: &Plugins<'_>) -> String {
+    let arena = Arena::new();
+    let root = parse_document(&arena, markdown, &OPTIONS);
+    let mut html = String::new();
+    Formatter::format_document_with_plugins(root, &OPTIONS, &mut html, plugins)
+        .expect("writing to a String cannot fail");
 
-/// Post-process HTML to close code-block-wrapper divs.
-/// The SyntaxHighlighterAdapter trait only provides hooks for opening tags,
-/// so we need to close the wrapper div after each </pre> tag that belongs to a code block.
-fn close_code_block_wrappers(html: &str) -> String {
-    CODE_BLOCK_CLOSE_REGEX
-        .replace_all(html, "</code></pre></div>")
-        .into_owned()
+    // Typst caches every formula it compiles; drop those the last 10 renders didn't use.
+    typst::comemo::evict(10);
+
+    html
 }
 
 #[wasm_bindgen]
 pub fn render_md(markdown: &str, theme: Themes) -> String {
-    let html = markdown_to_html_with_plugins(markdown, &OPTIONS, &PLUGINS[theme.to_str()]);
-    let html = close_code_block_wrappers(&html);
+    let html = markdown_to_html(markdown, &PLUGINS[theme.to_str()]);
 
     #[cfg(feature = "sanitize")]
     {
@@ -558,8 +558,7 @@ mod test {
 
     /// Render markdown without caching - used for generating ground truth test data.
     fn render_md_uncached(markdown: &str, theme: &str) -> String {
-        let html = markdown_to_html_with_plugins(markdown, &OPTIONS, &UNCACHED_PLUGINS[theme]);
-        close_code_block_wrappers(&html)
+        markdown_to_html(markdown, &UNCACHED_PLUGINS[theme])
     }
 
     #[ignore = "Run manually to see all themes: cargo test print_all_themes -- --ignored"]
@@ -812,7 +811,7 @@ mod test {
             result
         );
         assert!(
-            result.contains("</code></pre></div>"),
+            result.contains("</code></pre>\n</div>"),
             "code fence wrapper should remain structurally intact: {}",
             result
         );
@@ -854,6 +853,37 @@ mod test {
             "mermaid source should not render HTA-like tags as markup: {}",
             result
         );
+    }
+
+    /// Only highlighted code blocks have a wrapper to close.
+    #[test]
+    fn test_unwrapped_code_does_not_close_its_parent() {
+        for code in [
+            "> ```math\n> frac(1\n> ```",
+            "> <pre>\n> <code>x</code></pre>\n>",
+        ] {
+            let result = render_md(
+                &format!("> [!NOTE]\n{code}\n> after\n"),
+                Themes::OneHalfDark,
+            );
+
+            assert!(
+                result.contains("<code"),
+                "code should be rendered: {}",
+                result
+            );
+            assert!(
+                result.ends_with("after</p>\n</div>\n"),
+                "text after the code should stay inside the alert: {}",
+                result
+            );
+            assert_eq!(
+                result.matches("<div").count(),
+                result.matches("</div>").count(),
+                "divs should be balanced: {}",
+                result
+            );
+        }
     }
 
     /// Scroll sync in the component relies on block sourcepos surviving sanitization,

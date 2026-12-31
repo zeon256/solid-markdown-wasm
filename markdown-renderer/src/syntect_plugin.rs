@@ -1,11 +1,11 @@
 //! Adapter for the Syntect syntax highlighter plugin.
 
-use comrak::adapters::SyntaxHighlighterAdapter;
+use comrak::adapters::{SyntaxHighlightMeta, SyntaxHighlighterAdapter};
 use comrak::html;
 use mini_moka::unsync::Cache;
 use std::borrow::Cow;
 use std::cell::RefCell;
-use std::collections::{HashMap, hash_map};
+use std::collections::BTreeMap;
 use std::fmt::{self, Write};
 use std::marker::PhantomData;
 use syntect::Error;
@@ -170,16 +170,14 @@ impl<S: HighlightStrategy + Send + Sync> SyntaxHighlighterAdapter for SyntectAda
     fn write_highlighted(
         &self,
         output: &mut dyn Write,
-        lang: Option<&str>,
-        code: &str,
-    ) -> Result<(), fmt::Error> {
+        highlight: &SyntaxHighlightMeta<'_>,
+    ) -> fmt::Result {
+        let code = highlight.code;
         let fallback_syntax = "Plain Text";
 
-        let lang_label = lang.filter(|s| !s.is_empty()).unwrap_or("Code");
-
-        let lang: &str = match lang {
-            Some(l) if !l.is_empty() => l,
-            _ => fallback_syntax,
+        let (lang_label, lang) = match highlight.lang {
+            "" => ("Code", fallback_syntax),
+            lang => (lang, lang),
         };
 
         // Write a hidden span with data-lang attribute for JavaScript to pick up
@@ -219,8 +217,9 @@ impl<S: HighlightStrategy + Send + Sync> SyntaxHighlighterAdapter for SyntectAda
     fn write_pre_tag(
         &self,
         output: &mut dyn Write,
-        mut attributes: HashMap<&'static str, Cow<'_, str>>,
-    ) -> Result<(), fmt::Error> {
+        _highlight: &SyntaxHighlightMeta<'_>,
+        mut attributes: BTreeMap<&str, Cow<'_, str>>,
+    ) -> fmt::Result {
         // The wrapper (header + pre) is the block that occupies the fence's source
         // lines, so it carries the sourcepos instead of the inner <pre>.
         output.write_str(r#"<div class="code-block-wrapper""#)?;
@@ -247,71 +246,24 @@ impl<S: HighlightStrategy + Send + Sync> SyntaxHighlighterAdapter for SyntectAda
                     colour.r, colour.g, colour.b
                 );
 
-                let mut pre_attributes = SyntectPreAttributes::new(attributes, &style);
-                html::write_opening_tag(output, "pre", pre_attributes.iter_mut())
-            }
-            None => {
-                let mut attributes: HashMap<&str, &str> = HashMap::new();
-                attributes.insert("class", "syntax-highlighting");
+                attributes
+                    .entry("style")
+                    .or_default()
+                    .to_mut()
+                    .insert_str(0, &style);
                 html::write_opening_tag(output, "pre", attributes)
             }
+            None => html::write_opening_tag(output, "pre", [("class", "syntax-highlighting")]),
         }
     }
 
     fn write_code_tag(
         &self,
         output: &mut dyn Write,
-        attributes: HashMap<&'static str, Cow<'_, str>>,
-    ) -> Result<(), fmt::Error> {
+        _highlight: &SyntaxHighlightMeta<'_>,
+        attributes: BTreeMap<&str, Cow<'_, str>>,
+    ) -> fmt::Result {
         html::write_opening_tag(output, "code", attributes)
-    }
-}
-
-struct SyntectPreAttributes<'s> {
-    syntect_style: String,
-    attributes: HashMap<&'static str, Cow<'s, str>>,
-}
-
-impl<'s> SyntectPreAttributes<'s> {
-    fn new(attributes: HashMap<&'static str, Cow<'s, str>>, syntect_style: &str) -> Self {
-        Self {
-            syntect_style: syntect_style.into(),
-            attributes,
-        }
-    }
-
-    fn iter_mut(&mut self) -> SyntectPreAttributesIter<'_, 's> {
-        SyntectPreAttributesIter {
-            iter_mut: self.attributes.iter_mut(),
-            syntect_style: &self.syntect_style,
-            style_written: false,
-        }
-    }
-}
-
-struct SyntectPreAttributesIter<'a, 's> {
-    iter_mut: hash_map::IterMut<'a, &'static str, Cow<'s, str>>,
-    syntect_style: &'a str,
-    style_written: bool,
-}
-
-impl<'a, 's> Iterator for SyntectPreAttributesIter<'a, 's> {
-    type Item = (&'a str, &'a str);
-
-    fn next(&mut self) -> Option<Self::Item> {
-        match self.iter_mut.next() {
-            Some((k, v)) if *k == "style" && !self.style_written => {
-                self.style_written = true;
-                v.to_mut().insert_str(0, self.syntect_style);
-                Some((k, v))
-            }
-            Some((k, v)) => Some((k, v)),
-            None if !self.style_written => {
-                self.style_written = true;
-                Some(("style", self.syntect_style))
-            }
-            None => None,
-        }
     }
 }
 

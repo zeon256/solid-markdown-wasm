@@ -21,6 +21,9 @@ jobs:
         run: cd markdown-renderer && cargo clippy -- -D warnings
       - name: Run Tests
         run: cd markdown-renderer && cargo test --features sanitize
+      # The ground truth HTML is only compared without sanitization
+      - name: Run Tests (unsanitized)
+        run: cd markdown-renderer && cargo test
   lint:
     name: Run oxfmt + oxlint
     runs-on: ubuntu-latest
