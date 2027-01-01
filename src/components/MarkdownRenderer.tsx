@@ -16,11 +16,15 @@ import {
   Show,
   createEffect,
   createMemo,
+  createRenderEffect,
   createSignal,
   onSettled,
+  untrack,
 } from "solid-js";
 import type { Component } from "solid-js";
 import { createIcon, setIcon } from "../utils/icons.js";
+import { resolveUrls, setResolvedHtml } from "../utils/resolveUrls.js";
+import type { ResolveUrl } from "../utils/resolveUrls.js";
 import {
   DEFAULT_MERMAID_CONFIG,
   getDiagramOptions,
@@ -166,6 +170,11 @@ export interface MarkdownRendererProps {
   immediateRenderMermaid?: boolean;
   mermaidConfig?: MermaidConfigFn;
   /**
+   * Called for each image and link URL after sanitizing, before it reaches the page.
+   * undefined keeps the URL, null removes it, a string replaces it.
+   */
+  resolveUrl?: ResolveUrl;
+  /**
    * Receives the scroll sync handle once. Providing this or `onScrollLine`
    * enables scroll sync.
    */
@@ -191,6 +200,8 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
   // Current props are passed on every call, so no defaults are needed here.
   const { processBlocks, renderMermaid } = useMermaidRenderer();
   const [systemTheme, setSystemTheme] = createSignal(getSystemTheme());
+  // Counts the HTML added with resolved URLs, for the URL effect to pick it up.
+  const [urlRevision, setUrlRevision] = createSignal(0);
 
   // Store iframe data: element, wrapper, source, and dimensions
   const iframeCache = new Map<string, CachedIframe>();
@@ -200,6 +211,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
   // Fixed overlay container for iframes - never moves in DOM
   let iframeOverlayRef: HTMLDivElement | undefined;
   let previewRef: HTMLDialogElement | undefined;
+  let previewContentRef: HTMLDivElement | undefined;
 
   // ResizeObserver to reposition iframes when layout changes
   let resizeObserver: ResizeObserver | undefined;
@@ -404,6 +416,33 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     }
   };
 
+  // Everything that shows Markdown or a diagram goes through here. Nothing is
+  // tracked: the URL effect does that once the nodes are in place.
+  const setHtml = (element: Element, html: string) => {
+    untrack(() => {
+      const resolveUrl = props.resolveUrl;
+
+      if (resolveUrl) {
+        setResolvedHtml(element, html, resolveUrl);
+        setUrlRevision((revision) => revision + 1);
+      } else {
+        element.innerHTML = html;
+      }
+    });
+  };
+
+  // With `resolveUrl`, the diagram on screen no longer has its own URLs, so the
+  // preview draws it again from its source.
+  const previewDiagram = (svg: Element) => {
+    const source = svg.closest("pre")?.dataset.mermaidSource;
+
+    if (props.resolveUrl && source) {
+      void renderMermaid(source, props.mermaidConfig).then(setFullScreenSvg);
+    } else {
+      setFullScreenSvg(svg.outerHTML);
+    }
+  };
+
   // Single handler for all code block button clicks
   const handleCodeBlockClick = (e: MouseEvent) => {
     const target = e.target;
@@ -482,7 +521,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
 
           renderMermaid(code, props.mermaidConfig)
             .then((svg) => {
-              mermaidPre.innerHTML = svg;
+              setHtml(mermaidPre, svg);
               wrapper.dataset.mermaidStatus = "rendered";
               mermaidPre.dataset.mermaidStatus = "rendered";
               mermaidPre.dataset.mermaidProcessed = "true";
@@ -528,7 +567,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
       const svg = mermaidPre?.querySelector("svg");
 
       if (svg) {
-        setFullScreenSvg(svg.outerHTML);
+        previewDiagram(svg);
 
         return;
       }
@@ -570,7 +609,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
 
     if (mermaidSvg) {
       e.stopPropagation();
-      setFullScreenSvg(mermaidSvg.outerHTML);
+      previewDiagram(mermaidSvg);
 
       return;
     }
@@ -699,7 +738,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
   );
 
   // Markdown -> HTML (with iframes swapped for placeholders). Pure, so the
-  // innerHTML binding and the DOM post-processing effect below share it.
+  // content and DOM post-processing effects below share it.
   const rendered = createMemo(() => {
     if (loadingWasm() || error()) {
       return null;
@@ -727,7 +766,44 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     return { ...result, lineCount: countLines(markdown) };
   });
 
-  // Runs after the innerHTML binding has committed the new HTML.
+  // Unlike effects, memos skip equal values: a render that gives the same HTML
+  // must not replace the nodes on screen.
+  const contentHtml = createMemo(() => rendered()?.html ?? "");
+  // What the content shows, which `contentHtml` is ahead of until it is inserted.
+  let shownHtml = "";
+
+  createRenderEffect(contentHtml, (html) => {
+    if (contentRef) {
+      shownHtml = html;
+      setHtml(contentRef, html);
+    }
+  });
+
+  // Follows `resolveUrl` and the signals it reads, patching the nodes on screen.
+  createEffect(
+    () => {
+      urlRevision();
+
+      const resolveUrl = props.resolveUrl;
+      // This runs before render effects, so after a new render the content still
+      // has the old nodes, which are left alone.
+      const content = contentHtml() === shownHtml ? contentRef : undefined;
+      const preview = previewContentRef?.isConnected
+        ? previewContentRef
+        : undefined;
+
+      return [content, preview].map(
+        (root) => root && resolveUrls(root, resolveUrl),
+      );
+    },
+    (updates) => {
+      for (const update of updates) {
+        update?.();
+      }
+    },
+  );
+
+  // Runs after the render effect above has inserted the new HTML.
   createEffect(
     () => ({
       doc: rendered(),
@@ -823,39 +899,42 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
       // Set by this effect's cleanup once a newer render (or unmount) supersedes it.
       let stale = false;
 
-      void processBlocks(content, immediateRenderMermaid, mermaidConfig).then(
-        () => {
-          if (stale) {
-            return;
-          }
+      void processBlocks(
+        content,
+        immediateRenderMermaid,
+        mermaidConfig,
+        setHtml,
+      ).then(() => {
+        if (stale) {
+          return;
+        }
 
-          // Sync wrapper status with pre status after block processing
-          const pres = content.querySelectorAll("pre[data-mermaid-status]");
+        // Sync wrapper status with pre status after block processing
+        const pres = content.querySelectorAll("pre[data-mermaid-status]");
 
-          for (const pre of pres) {
-            const wrapper = pre.closest(".code-block-wrapper");
+        for (const pre of pres) {
+          const wrapper = pre.closest(".code-block-wrapper");
 
-            if (pre instanceof HTMLElement && wrapper instanceof HTMLElement) {
-              const status = pre.dataset.mermaidStatus;
-              wrapper.dataset.mermaidStatus = status;
+          if (pre instanceof HTMLElement && wrapper instanceof HTMLElement) {
+            const status = pre.dataset.mermaidStatus;
+            wrapper.dataset.mermaidStatus = status;
 
-              // Update toggle button icon if it exists
-              if (status === "rendered") {
-                const toggleBtn = wrapper.querySelector(".code-block-play");
+            // Update toggle button icon if it exists
+            if (status === "rendered") {
+              const toggleBtn = wrapper.querySelector(".code-block-play");
 
-                if (
-                  toggleBtn instanceof HTMLButtonElement &&
-                  toggleBtn.dataset.iconSet !== "code"
-                ) {
-                  setIcon(toggleBtn, Code, ICON_SIZE);
-                  toggleBtn.setAttribute("aria-label", "Show code");
-                  toggleBtn.dataset.iconSet = "code";
-                }
+              if (
+                toggleBtn instanceof HTMLButtonElement &&
+                toggleBtn.dataset.iconSet !== "code"
+              ) {
+                setIcon(toggleBtn, Code, ICON_SIZE);
+                toggleBtn.setAttribute("aria-label", "Show code");
+                toggleBtn.dataset.iconSet = "code";
               }
             }
           }
-        },
-      );
+        }
+      });
 
       // Observe content for size changes
       if (resizeObserver) {
@@ -876,6 +955,15 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
       return () => {
         stale = true;
       };
+    },
+  );
+
+  createRenderEffect(
+    () => fullScreenSvg(),
+    (svg) => {
+      if (svg && previewContentRef) {
+        setHtml(previewContentRef, svg);
+      }
     },
   );
 
@@ -917,7 +1005,6 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
           <div
             ref={contentRef}
             class="mermaid-clickable"
-            innerHTML={rendered()?.html ?? ""}
             style={{ position: "relative" }}
           />
         </div>
@@ -943,10 +1030,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
               tabindex={-1}
               autofocus
             >
-              <div
-                class="mermaid-preview-content"
-                innerHTML={fullScreenSvg() ?? ""}
-              />
+              <div ref={previewContentRef} class="mermaid-preview-content" />
               <button
                 class="mermaid-preview-close"
                 type="button"
