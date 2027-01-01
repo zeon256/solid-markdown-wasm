@@ -117,9 +117,10 @@ export default App;
 
 ## Images and Links
 
-| Prop         | Type                                                                    | Description                                                                                                       |
-| ------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `resolveUrl` | `(url: string, kind: "image" \| "link") => string \| null \| undefined` | Called for each image and link URL. Return a string to replace it, `null` to remove it or `undefined` to keep it. |
+| Prop          | Type                                                                    | Description                                                                                                       |
+| ------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `resolveUrl`  | `(url: string, kind: "image" \| "link") => string \| null \| undefined` | Called for each image and link URL. Return a string to replace it, `null` to remove it or `undefined` to keep it. |
+| `onLinkClick` | `(href: string, event: MouseEvent) => void`                             | Receives clicks on links. The browser still follows the link unless you call `preventDefault()`.                  |
 
 `resolveUrl` is reactive: when a signal it reads changes, the preview is updated in place. An app that stores its own images can leave one out while it loads:
 
@@ -146,6 +147,8 @@ const resolveUrl: ResolveUrl = (url, kind) => {
 ```
 
 URLs written in Markdown syntax are percent-encoded (`猫.png` becomes `%E7%8C%AB.png`), while those in raw HTML stay as written. What `resolveUrl` returns is trusted and not sanitized, so don't return a decoded URL without checking its scheme: it could be `javascript:`. `<iframe src>`, `<use href>` and `url(...)` in styles are not covered, and can still load relative URLs.
+
+`onLinkClick` receives `href` as it is in the preview: after `resolveUrl`, and not turned into a full URL, so you can resolve relative links against the current document. Clicks with Ctrl, Cmd or Shift held are passed on too, so check the event before handling them yourself. Middle clicks are not: browsers fire `auxclick` for those.
 
 ## Scroll Sync
 

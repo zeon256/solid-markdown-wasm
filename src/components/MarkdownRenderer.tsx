@@ -167,6 +167,8 @@ export interface MarkdownRendererProps {
   theme?: Themes;
   fallback?: JSX.Element;
   onLoaded?: () => void;
+  /** Called when a link in the preview is clicked. Call `event.preventDefault()` to handle it yourself. */
+  onLinkClick?: (href: string, event: MouseEvent) => void;
   immediateRenderMermaid?: boolean;
   mermaidConfig?: MermaidConfigFn;
   /**
@@ -655,6 +657,22 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     }
   };
 
+  const handleLinkClick = (e: MouseEvent) => {
+    const link = e.target instanceof Element ? e.target.closest("a") : null;
+
+    // The component itself may sit inside a link of the app's.
+    if (!(link instanceof HTMLAnchorElement) || !contentRef?.contains(link)) {
+      return;
+    }
+
+    // Not `link.href`, which is resolved against the page's URL.
+    const href = link.getAttribute("href");
+
+    if (href !== null) {
+      props.onLinkClick?.(href, e);
+    }
+  };
+
   // Mount-time setup; the returned cleanup runs when the component unmounts.
   onSettled(() => {
     let disposed = false;
@@ -1003,7 +1021,12 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
           {/* Main content with placeholders */}
 
           <div
-            ref={contentRef}
+            ref={(element) => {
+              contentRef = element;
+              // On the element, so that it runs before a router's listener on
+              // `document`. `onClick` may be handled there too.
+              element.addEventListener("click", handleLinkClick);
+            }}
             class="mermaid-clickable"
             style={{ position: "relative" }}
           />
