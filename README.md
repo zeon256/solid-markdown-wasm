@@ -150,6 +150,18 @@ URLs written in Markdown syntax are percent-encoded (`猫.png` becomes `%E7%8C%A
 
 `onLinkClick` receives `href` as it is in the preview: after `resolveUrl`, and not turned into a full URL, so you can resolve relative links against the current document. Clicks with Ctrl, Cmd or Shift held are passed on too, so check the event before handling them yourself. Middle clicks are not: browsers fire `auxclick` for those.
 
+### Links to Headings
+
+Headings get GitHub-style IDs prefixed with `user-content-`, which keeps them from clashing with IDs of your page. Clicking a link such as `[link](#some-heading)` scrolls to its heading without changing the URL of your page. `resolveUrl` has to keep such links as they are.
+
+To open a document at a heading, scroll to it from `onLoaded`, or after setting `markdown`. The HTML isn't in the page yet at that point, so wait for it with Solid's `onFlush`:
+
+```ts
+onFlush(() => {
+  document.getElementById("user-content-some-heading")?.scrollIntoView();
+});
+```
+
 ## Scroll Sync
 
 Every rendered block carries a `data-sourcepos` attribute, so the preview can follow an editor (and the editor can follow the preview) by source line. Positions are measured from the live DOM, so it stays aligned when Mermaid diagrams are rendered or toggled back to source, code blocks collapse, or iframes and other raw HTML sit between blocks. Paragraphs and code shown as source line up per source line; content with no line structure (rendered diagrams, images, iframes) is interpolated across its height. When content re-renders or changes height, the preview keeps the last synced line at the top.
