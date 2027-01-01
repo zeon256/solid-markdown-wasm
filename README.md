@@ -115,6 +115,38 @@ const App: Component = () => {
 export default App;
 ```
 
+## Images and Links
+
+| Prop         | Type                                                                    | Description                                                                                                       |
+| ------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `resolveUrl` | `(url: string, kind: "image" \| "link") => string \| null \| undefined` | Called for each image and link URL. Return a string to replace it, `null` to remove it or `undefined` to keep it. |
+
+`resolveUrl` is reactive: when a signal it reads changes, the preview is updated in place. An app that stores its own images can leave one out while it loads:
+
+```tsx
+const [blobUrls, setBlobUrls] = createSignal<Record<string, string>>({});
+const requested = new Set<string>();
+
+const resolveUrl: ResolveUrl = (url, kind) => {
+  // Links and absolute URLs stay as they are
+  if (kind === "link" || URL.canParse(url)) return;
+
+  if (!requested.has(url)) {
+    requested.add(url);
+    // `readImage` is your storage lookup, returning a `Blob`
+    readImage(url).then((blob) =>
+      setBlobUrls((urls) => ({ ...urls, [url]: URL.createObjectURL(blob) })),
+    );
+  }
+
+  return blobUrls()[url] ?? null;
+};
+
+<MarkdownRenderer markdown={markdown()} resolveUrl={resolveUrl} />;
+```
+
+URLs written in Markdown syntax are percent-encoded (`猫.png` becomes `%E7%8C%AB.png`), while those in raw HTML stay as written. What `resolveUrl` returns is trusted and not sanitized, so don't return a decoded URL without checking its scheme: it could be `javascript:`. `<iframe src>`, `<use href>` and `url(...)` in styles are not covered, and can still load relative URLs.
+
 ## Scroll Sync
 
 Every rendered block carries a `data-sourcepos` attribute, so the preview can follow an editor (and the editor can follow the preview) by source line. Positions are measured from the live DOM, so it stays aligned when Mermaid diagrams are rendered or toggled back to source, code blocks collapse, or iframes and other raw HTML sit between blocks. Paragraphs and code shown as source line up per source line; content with no line structure (rendered diagrams, images, iframes) is interpolated across its height. When content re-renders or changes height, the preview keeps the last synced line at the top.

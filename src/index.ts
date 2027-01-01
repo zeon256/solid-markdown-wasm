@@ -11,4 +11,6 @@ export {
   type MermaidConfigFn,
 } from "./utils/useMermaidRenderer.js";
 
+export type { ResolveUrl } from "./utils/resolveUrls.js";
+
 export type { Themes } from "markdown-renderer";

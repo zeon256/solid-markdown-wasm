@@ -173,6 +173,9 @@ export function useMermaidRenderer(
     rootElement?: HTMLElement,
     currentImmediateRender = immediateRender,
     currentConfigFn = configFn,
+    insertSvg = (container: Element, svg: string) => {
+      container.innerHTML = svg;
+    },
   ) => {
     // Find all Mermaid code blocks within the root elements
     const root = rootElement || document;
@@ -219,7 +222,7 @@ export function useMermaidRenderer(
         container.innerHTML =
           '<div class="mermaid-loading">⏳ Rendering diagram...</div>';
         const svg = await renderMermaid(code, currentConfigFn);
-        container.innerHTML = svg;
+        insertSvg(container, svg);
       }
     }
   };
