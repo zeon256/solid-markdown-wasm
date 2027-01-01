@@ -1,10 +1,10 @@
-//! comrak's HTML formatter, with our own output for math and code blocks.
+//! comrak's HTML formatter, with our own output for math, code blocks and headings.
 
 use std::fmt::Write;
 
 use comrak::create_formatter;
 use comrak::html::format_node_default;
-use comrak::nodes::NodeValue;
+use comrak::nodes::{NodeHeading, NodeValue};
 
 use crate::math::{render_math, render_math_code_block};
 
@@ -13,6 +13,16 @@ create_formatter!(Formatter, {
         if entering {
             render_math(context, node, math)?;
         }
+    },
+    NodeValue::Heading(NodeHeading { level, .. }) => |context, node, entering| {
+        if entering {
+            return format_node_default(context, node, entering);
+        }
+
+        // comrak's closing step would first append an empty link to the heading,
+        // which is an extra tab stop without a purpose.
+        write!(context, "</h{level}>")?;
+        context.lf()?;
     },
     NodeValue::CodeBlock(ref block) => |context, node, entering| {
         let language = block.info.split([' ', '\t', '\r', '\n']).next();

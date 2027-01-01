@@ -48,6 +48,9 @@ export type { Themes } from "markdown-renderer";
 // Icon size constant
 const ICON_SIZE = 16;
 
+// Same as `HEADING_ID_PREFIX` in `markdown-renderer/src/lib.rs`.
+const HEADING_ID_PREFIX = "user-content-";
+
 // Cancels the browser's own dialog box, so the preview looks the way its
 // `.mermaid-preview-*` classes say and nothing else.
 const PREVIEW_DIALOG_STYLE: JSX.CSSProperties = {
@@ -96,6 +99,16 @@ interface CachedIframe extends IframeDimensions {
   wrapper: HTMLDivElement;
   src: string;
 }
+
+// `decodeURIComponent` throws on an escape that isn't UTF-8, such as `%E4`, and
+// on the stray `%` a raw `<a href>` can contain.
+const decodeFragment = (fragment: string): string => {
+  try {
+    return decodeURIComponent(fragment);
+  } catch {
+    return fragment;
+  }
+};
 
 // Extract width/height attributes from iframe HTML
 const extractIframeDimensions = (iframeHtml: string): IframeDimensions => {
@@ -657,6 +670,58 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
     }
   };
 
+  // The browser opens the `<details>` around a fragment's target, but
+  // `scrollIntoView` doesn't.
+  const openEnclosingDetails = (element: Element) => {
+    for (
+      let ancestor = element.parentElement;
+      ancestor && ancestor !== contentRef;
+      ancestor = ancestor.parentElement
+    ) {
+      if (ancestor instanceof HTMLDetailsElement && !ancestor.open) {
+        ancestor.open = true;
+        // The coming scroll event would read the map measured while this was
+        // closed, as it fires before the ResizeObserver drops that map.
+        scrollMap = null;
+      }
+    }
+  };
+
+  // Heading IDs have a prefix that links to them lack, so the browser can't
+  // follow such a link by itself.
+  const scrollToLinkedHeading = (href: string, e: MouseEvent) => {
+    // A handled click is the app's. A modified one is the browser's, which
+    // opens or downloads the link.
+    if (
+      e.defaultPrevented ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      e.altKey ||
+      !href.startsWith("#")
+    ) {
+      return;
+    }
+
+    const id = HEADING_ID_PREFIX + decodeFragment(href.slice(1));
+    // Only in this preview: others on the page can have the same headings.
+    const heading = contentRef?.querySelector<HTMLElement>(
+      `#${CSS.escape(id)}`,
+    );
+
+    if (!heading) {
+      return;
+    }
+
+    // Leaves the app's URL, which hash routers act on, as it is.
+    e.preventDefault();
+    openEnclosingDetails(heading);
+    heading.scrollIntoView();
+    // As after following a fragment, Tab continues from here. -1 adds no stop.
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  };
+
   const handleLinkClick = (e: MouseEvent) => {
     const link = e.target instanceof Element ? e.target.closest("a") : null;
 
@@ -670,6 +735,7 @@ export const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
 
     if (href !== null) {
       props.onLinkClick?.(href, e);
+      scrollToLinkedHeading(href, e);
     }
   };
 

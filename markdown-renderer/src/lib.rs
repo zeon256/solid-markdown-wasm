@@ -111,7 +111,9 @@ pub static SYNTAX_SET: LazyLock<SyntaxSet> =
 pub static THEME_SET: LazyLock<ThemeSet> =
     LazyLock::new(|| from_binary(include_bytes!("../sublime/themes/all.themedump")));
 
-#[cfg(feature = "sanitize")]
+/// Keeps heading IDs from clashing with IDs of the host page.
+const HEADING_ID_PREFIX: &str = "user-content-";
+
 static OPTIONS: LazyLock<Options> = LazyLock::new(|| {
     let mut options = Options::default();
     options.extension.table = true;
@@ -124,26 +126,7 @@ static OPTIONS: LazyLock<Options> = LazyLock::new(|| {
     options.extension.math_code = true;
     options.extension.math_dollars = true;
     options.extension.front_matter_delimiter = Some("---".into());
-    options.render.r#unsafe = true;
-    // `data-sourcepos` lets the preview map scroll positions back to source lines.
-    options.render.sourcepos = true;
-
-    options
-});
-
-#[cfg(not(feature = "sanitize"))]
-static OPTIONS: LazyLock<Options> = LazyLock::new(|| {
-    let mut options = Options::default();
-    options.extension.table = true;
-    options.extension.tasklist = true;
-    options.extension.alerts = true;
-    options.extension.underline = true;
-    options.extension.strikethrough = true;
-    options.extension.spoiler = true;
-    options.extension.superscript = true;
-    options.extension.math_code = true;
-    options.extension.math_dollars = true;
-    options.extension.front_matter_delimiter = Some("---".into());
+    options.extension.header_id_prefix = Some(HEADING_ID_PREFIX.into());
     options.render.r#unsafe = true;
     // `data-sourcepos` lets the preview map scroll positions back to source lines.
     options.render.sourcepos = true;
@@ -181,6 +164,8 @@ static PLUGINS: LazyLock<HashMap<&'static str, Plugins<'static>>> = LazyLock::ne
 #[cfg(feature = "sanitize")]
 static SANITIZER: LazyLock<ammonia::Builder<'static>> = LazyLock::new(|| {
     use std::collections::HashSet;
+
+    const HEADING_TAGS: [&str; 6] = ["h1", "h2", "h3", "h4", "h5", "h6"];
 
     let mut builder = ammonia::Builder::default();
 
@@ -458,6 +443,11 @@ static SANITIZER: LazyLock<ammonia::Builder<'static>> = LazyLock::new(|| {
     tag_attributes.insert("td", td_attrs.clone());
     tag_attributes.insert("th", td_attrs);
 
+    let heading_attrs = ["id"].into_iter().collect::<HashSet<&str>>();
+    for heading_tag in HEADING_TAGS {
+        tag_attributes.insert(heading_tag, heading_attrs.clone());
+    }
+
     builder.tag_attributes(tag_attributes);
 
     // Allow style and class on all elements; data-sourcepos drives scroll sync
@@ -470,19 +460,13 @@ static SANITIZER: LazyLock<ammonia::Builder<'static>> = LazyLock::new(|| {
 
     builder.url_schemes(url_schemes);
 
-    // Use attribute filter to preserve SVG xlink:href fragment references (like #glyph123)
-    // which ammonia would otherwise strip as they don't match URL schemes
-    builder.attribute_filter(|_element, attribute, value| {
-        // Preserve xlink:href attributes with fragment references in SVG elements
-        if attribute == "xlink:href" && value.starts_with('#') {
-            Some(value.into())
-        } else if attribute == "href" && value.starts_with('#') {
-            // Also preserve regular href with fragments (for SVG 2.0 compatibility)
-            Some(value.into())
-        } else {
-            // Pass through all other attributes unchanged
-            Some(value.into())
-        }
+    // Raw HTML must not give a heading an ID that belongs to the host page
+    builder.attribute_filter(|element, attribute, value| {
+        let foreign_id = attribute == "id"
+            && HEADING_TAGS.contains(&element)
+            && !value.starts_with(HEADING_ID_PREFIX);
+
+        (!foreign_id).then_some(value.into())
     });
 
     builder
@@ -931,7 +915,7 @@ mod test {
         let result = render_md(markdown, Themes::OneHalfDark);
 
         assert!(
-            result.contains(r#"<h1 data-sourcepos="1:1-1:7">"#),
+            result.contains(r#"<h1 id="user-content-title" data-sourcepos="1:1-1:7">"#),
             "heading sourcepos should be preserved: {}",
             result
         );
@@ -945,6 +929,31 @@ mod test {
             "paragraph sourcepos should be preserved: {}",
             result
         );
+    }
+
+    #[test]
+    fn test_headings_have_unique_ids_and_no_links() {
+        let result = render_md("# Über uns\n\n## Über uns\n", Themes::OneHalfDark);
+
+        assert_eq!(
+            result,
+            concat!(
+                "<h1 id=\"user-content-über-uns\" data-sourcepos=\"1:1-1:11\">Über uns</h1>\n",
+                "<h2 id=\"user-content-über-uns-1\" data-sourcepos=\"3:1-3:12\">Über uns</h2>\n",
+            )
+        );
+    }
+
+    #[test]
+    #[cfg(feature = "sanitize")]
+    fn test_raw_html_cannot_set_other_ids() {
+        let result = render_md(
+            "<a id=\"root\">a</a>\n<h2 id=\"root\">b</h2>\n<h3 id=\"user-content-c\">c</h3>\n",
+            Themes::OneHalfDark,
+        );
+
+        assert!(!result.contains(r#"id="root""#), "{result}");
+        assert!(result.contains(r#"<h3 id="user-content-c">"#), "{result}");
     }
 
     #[test]
